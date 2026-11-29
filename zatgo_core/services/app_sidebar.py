@@ -116,12 +116,27 @@ def desired_items(app: dict) -> list[dict]:
     if workspace:
         items.append(_link(app.get("overview_label") or OVERVIEW_LABEL, "Workspace", workspace, app["icon"], child=0))
         items += _dashboard_links(workspace)
+    if app.get("key") == "zatgo_erp":
+        items += _module_links()
     settings = _settings_links(app)
     if settings:
         items += [_section(SETTINGS_LABEL), *settings]
     if workspace:
         items += _workspace_groups(workspace, {dt for dt, _ in app["settings"]}, app.get("group_icons"))
     return items
+
+
+def _module_links() -> list[dict]:
+    """ZatGo ERP's "Modules" section: the module workspaces Module Settings shows (they have no Apps-screen icon)."""
+    from zatgo_core.services import module_workspaces
+
+    specs = module_workspaces.visible_specs()
+    if not specs:
+        return []
+    return [_section(MODULES_LABEL), *(_link(s.name.removeprefix("ZatGo "), "Workspace", s.name, s.icon) for s in specs)]
+
+
+MODULES_LABEL = "Modules"
 
 
 def _dashboard_links(workspace: str) -> list[dict]:

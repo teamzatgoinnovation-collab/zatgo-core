@@ -226,7 +226,10 @@ def _visible(spec: Spec) -> bool:
         and module_settings.is_installed(spec.module)
 
 
-def _ensure_icon(spec: Spec, hidden: int) -> None:
+def _ensure_icon(spec: Spec, hidden: int = 1) -> None:
+    """No icon of its own on the Apps screen: a module workspace is reached from the ZatGo ERP sidebar (Modules), so the
+    Apps screen keeps ERPNext's apps and ZatGo ERP only. The Desktop Icon row is kept, hidden."""
+    hidden = 1
     if not frappe.db.exists("Desktop Icon", spec.name):
         icon = frappe.get_doc({
             "doctype": "Desktop Icon", "label": spec.name, "app": APP, "icon_type": "Link", "link_type": "Workspace Sidebar",
@@ -268,4 +271,14 @@ def sync_visibility() -> None:
         if frappe.db.get_value("Workspace", spec.name, "is_hidden") != (0 if visible else 1):
             frappe.db.set_value("Workspace", spec.name, "is_hidden", 0 if visible else 1, update_modified=False)
         app_sidebar.sync_module_sidebar(app_dict(spec), visible)
-        _ensure_icon(spec, 0 if visible else 1)
+        _ensure_icon(spec)
+    # The ZatGo ERP sidebar lists the visible module workspaces (its "Modules" section).
+    from zatgo_core.services import erp_workspace
+
+    if frappe.db.exists("Workspace", erp_workspace.NAME):
+        app_sidebar.sync_for_workspace(erp_workspace.NAME)
+
+
+def visible_specs() -> list[Spec]:
+    """The module workspaces shown in navigation, in SPECS order."""
+    return [s for s in SPECS if frappe.db.exists("Workspace", s.name) and _visible(s)]

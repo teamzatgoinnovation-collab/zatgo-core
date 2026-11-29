@@ -19,8 +19,16 @@ def _set(field: str, states: dict[str, int]) -> None:
     doc.save()
 
 
+def _in_erp_sidebar(name: str) -> bool:
+    from zatgo_core.services import app_sidebar, erp_workspace
+
+    sidebar = app_sidebar.sidebar_name(erp_workspace.app_dict())
+    return bool(frappe.db.exists("Workspace Sidebar Item", {"parent": sidebar, "link_type": "Workspace", "link_to": name}))
+
+
 def _visible(name: str) -> bool:
-    return not frappe.db.get_value("Workspace", name, "is_hidden") and not frappe.db.get_value("Desktop Icon", name, "hidden")
+    """Shown = the workspace is not hidden and ZatGo ERP's sidebar lists it under Modules."""
+    return not frappe.db.get_value("Workspace", name, "is_hidden") and _in_erp_sidebar(name)
 
 
 class TestModuleWorkspaces(IntegrationTestCase):
@@ -60,6 +68,11 @@ class TestModuleWorkspaces(IntegrationTestCase):
                 self.assertTrue(frappe.db.exists("Role", role.role), f"{spec.name}: role {role.role}")
             cards = {b["data"]["card_name"] for b in json.loads(ws.content) if b["type"] == "card"}
             self.assertEqual(cards, {l.label for l in ws.links if l.type == "Card Break"}, spec.name)
+
+    def test_no_module_gets_an_icon_on_the_apps_screen(self) -> None:
+        for spec in self.installed_specs():
+            if frappe.db.exists("Desktop Icon", spec.name):
+                self.assertEqual(frappe.db.get_value("Desktop Icon", spec.name, "hidden"), 1, spec.name)
 
     def test_the_module_row_points_at_its_workspace(self) -> None:
         rows = {r.module: r for r in frappe.get_doc(module_settings.DOCTYPE).modules}
