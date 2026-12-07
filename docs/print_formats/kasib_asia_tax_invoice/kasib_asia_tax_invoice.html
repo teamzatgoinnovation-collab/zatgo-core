@@ -397,6 +397,12 @@
       {{ customer_name_ar }}
     </div>
 
+    {% if doc.custom_care_of %}
+    <div class="dynamic-field customer-care-of wrap" dir="auto">
+      <span class="co-label">C/O:</span> {{ doc.custom_care_of }}
+    </div>
+    {% endif %}
+
 
     {# =====================================================
        CUSTOMER VAT & CR NUMBER

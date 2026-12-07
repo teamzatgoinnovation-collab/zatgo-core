@@ -31,6 +31,7 @@ _HTML = r"""
   .vti-cust td { padding: 3px 4px; vertical-align: top; }
   .vti-cust .lbl { width: 120px; white-space: nowrap; }
   .vti-cust .ar { text-align: right; direction: rtl; color: #333; width: 140px; }
+  .vti-cust .care-of td { overflow-wrap: anywhere; word-break: break-word; }
   .vti-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
   .vti-table th, .vti-table td {
     border: 1px solid #222; padding: 5px 4px; text-align: center; font-size: 10px;
@@ -61,7 +62,8 @@ _HTML = r"""
 {%- set cust_phone = cust.mobile_no or cust.get("phone") or "" -%}
 {%- set cust_addr = doc.address_display or "—" -%}
 {%- set qr_uri = tlv_to_png_data_uri(doc.get("zatca_qr_base64")) if doc.get("zatca_qr_base64") else "" -%}
-{%- set salesman = frappe.db.get_value("User", doc.owner, "full_name") or doc.owner -%}
+{%- set show_salesman = frappe.db.get_single_value("ZatGo System Settings", "show_salesman_on_invoice") -%}
+{%- set salesman = doc.get("custom_salesman") or frappe.db.get_value("User", doc.owner, "full_name") or doc.owner -%}
 {%- set paid_by = doc.get("mode_of_payment") or "" -%}
 {%- if not paid_by -%}
   {%- set pe = frappe.db.get_value("Payment Entry Reference", {"reference_doctype": "Sales Invoice", "reference_name": doc.name}, "parent") -%}
@@ -109,6 +111,13 @@ _HTML = r"""
       <td>{{ doc.customer_name or doc.customer }}</td>
       <td class="ar">: اسم الزبون</td>
     </tr>
+    {% if doc.get("custom_care_of") %}
+    <tr class="care-of">
+      <td class="lbl">C/O :</td>
+      <td dir="auto">{{ doc.custom_care_of }}</td>
+      <td class="ar">: عناية</td>
+    </tr>
+    {% endif %}
     <tr>
       <td class="lbl">TAX No :</td>
       <td>{{ cust_tax or "—" }}</td>
@@ -204,7 +213,7 @@ _HTML = r"""
           </tr>
         </table>
         <div style="margin-top:14px; text-align:right">
-          <div><b>SalesMan:</b> {{ salesman }}</div>
+          {% if show_salesman %}<div><b>SalesMan:</b> {{ salesman }}</div>{% endif %}
           <div>Mobile No: {{ phone or "—" }}</div>
         </div>
       </td>
@@ -308,6 +317,8 @@ _HTML_80MM = r"""
     {% if is_ret and doc.get("return_against") %}<tr><td class="k">Against</td><td>{{ doc.return_against }}</td></tr>{% endif %}
     <tr><td class="k">Date</td><td>{{ frappe.utils.formatdate(doc.posting_date, "dd/MM/yyyy") }}{% if doc.get("posting_time") %} {{ frappe.utils.format_time(doc.posting_time, "HH:mm") }}{% endif %}</td></tr>
     <tr><td class="k">Customer</td><td>{{ doc.customer_name or doc.customer }}</td></tr>
+    {% if frappe.db.get_single_value("ZatGo System Settings", "show_salesman_on_invoice") %}<tr><td class="k">Salesman</td><td>{{ doc.get("custom_salesman") or frappe.db.get_value("User", doc.owner, "full_name") or doc.owner }}</td></tr>{% endif %}
+    {% if doc.get("custom_care_of") %}<tr><td class="k">C/O</td><td dir="auto" style="overflow-wrap:anywhere;word-break:break-word">{{ doc.custom_care_of }}</td></tr>{% endif %}
     {% if cust_tax %}<tr><td class="k">VAT</td><td>{{ cust_tax }}</td></tr>{% endif %}
   </table>
   <hr/>
@@ -415,6 +426,9 @@ _DEMO_TAX_INVOICE_HTML = r"""  {# ERPNext / Frappe Print Format: Saudi VAT Tax �
         <div>
           <div class="label">Customer Name</div>
           <div class="value">{{ doc.customer_name or doc.customer }}</div>
+          {% if doc.get("custom_care_of") %}
+          <div class="value care-of" dir="auto"><span class="care-of-label">C/O:</span> {{ doc.custom_care_of }}</div>
+          {% endif %}
           <div class="label">Address</div>
           <div class="value">
             {% if customer_address %}{{ customer_address.address_line1 or "" }}{% if customer_address.city %}, {{ customer_address.city }}{% endif %}{% else %}{{ doc.address_display or "" }}{% endif %}
@@ -427,8 +441,10 @@ _DEMO_TAX_INVOICE_HTML = r"""  {# ERPNext / Frappe Print Format: Saudi VAT Tax �
         <div>
           <div class="label">User</div>
           <div class="value">{{ frappe.db.get_value("User", doc.owner, "full_name") or doc.owner }}</div>
+          {% if frappe.db.get_single_value("ZatGo System Settings", "show_salesman_on_invoice") %}
           <div class="label">Sales Person</div>
-          <div class="value">{{ doc.sales_partner or "—" }}</div>
+          <div class="value">{{ doc.get("custom_salesman") or doc.sales_partner or "—" }}</div>
+          {% endif %}
         </div>
         <div>
           <div class="label">Customer VAT No.</div>
@@ -739,6 +755,19 @@ html, body {
   font-weight: 700;
   min-height: 4mm;
   margin-bottom: 1.4mm;
+}
+
+/* Care Of sits right under the customer name: same type, tighter gap. */
+.value.care-of {
+  font-weight: 400;
+  min-height: 0;
+  margin-top: -1mm;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.care-of-label {
+  font-weight: 700;
 }
 
 /* ---------- Items ---------- */
@@ -2245,6 +2274,46 @@ _KASIB_ASIA_OLD_INVOICE_NO_CSS = ".invoice-number {\n    left: 69.51%;\n    top:
 _KASIB_ASIA_NEW_INVOICE_NO_CSS = ".invoice-number {\n    left: 66%;\n    top: 19.44%;\n\n    width: 20.5%;"
 
 
+# Care Of (C/O). The form is pre-printed: the rows right under the customer
+# name are the VAT/CR band (fully used) and the address band, so the line is
+# drawn in the address band, to the right of the address box. The exact spot
+# must be eyeballed on a real print of the artwork and tuned in Desk if needed.
+_KASIB_ASIA_CARE_OF_MARKER = "customer-care-of"
+_KASIB_ASIA_CARE_OF_CSS_MARKER = ".customer-care-of"
+_KASIB_ASIA_CARE_OF_ANCHOR_RE = re.compile(
+    r'(<div class="dynamic-field customer-name-arabic[^>]*>\s*\{\{\s*customer_name_ar\s*\}\}\s*</div>)'
+)
+_KASIB_ASIA_CARE_OF_HTML = """
+
+    {% if doc.custom_care_of %}
+    <div class="dynamic-field customer-care-of wrap" dir="auto">
+      <span class="co-label">C/O:</span> {{ doc.custom_care_of }}
+    </div>
+    {% endif %}"""
+_KASIB_ASIA_CARE_OF_CSS = """.customer-care-of {
+    left: 50%;
+    top: 27.53%;
+
+    width: 37%;
+    height: 3.2%;
+
+    padding-top: 2.2mm;
+
+    font-size: 8pt;
+    line-height: 1.2;
+
+    /* long names wrap to two lines, then are cut cleanly */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.customer-care-of .co-label {
+    font-weight: bold;
+}
+"""
+
+
 def _kasib_asia_customer_ids_transform(html: str, css: str) -> tuple[str, str, list[str]]:
     """Pure string transform behind _ensure_kasib_asia_customer_ids().
 
@@ -2296,6 +2365,16 @@ def _kasib_asia_customer_ids_transform(html: str, css: str) -> tuple[str, str, l
 
     # 5. Stray "cr" typo in the Arabic contact numbers.
     html = _KASIB_ASIA_STRAY_CR_RE.sub(r"\1", html)
+
+    # 6. Care Of (C/O) line under the customer name.
+    if _KASIB_ASIA_CARE_OF_MARKER not in html:
+        if _KASIB_ASIA_CARE_OF_ANCHOR_RE.search(html):
+            html = _KASIB_ASIA_CARE_OF_ANCHOR_RE.sub(lambda m: m.group(0) + _KASIB_ASIA_CARE_OF_HTML, html, count=1)
+        else:
+            skipped.append("care of markup")
+    # css only alongside the markup -- never orphan rules on a template left as-is
+    if _KASIB_ASIA_CARE_OF_MARKER in html and _KASIB_ASIA_CARE_OF_CSS_MARKER not in css:
+        css = css.rstrip() + "\n\n" + _KASIB_ASIA_CARE_OF_CSS
 
     return html, css, skipped
 

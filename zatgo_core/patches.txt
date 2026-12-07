@@ -51,3 +51,4 @@ zatgo_core.patches.v0_5_0.enable_duplicate_prevention_default_on
 zatgo_core.patches.v0_5_0.seed_duplicate_rules
 zatgo_core.patches.v0_5_0.add_duplicate_indexes
 zatgo_core.patches.v0_5_2.keep_pages_for_restaurant_sites
+zatgo_core.patches.v0_6_1.add_care_of_fields
