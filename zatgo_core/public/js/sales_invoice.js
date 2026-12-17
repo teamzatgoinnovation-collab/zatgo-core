@@ -268,3 +268,35 @@ function show_payment_summary(frm) {
 		${note ? `<div class="text-warning">${note}</div>` : ""}
 	</div>`).appendTo(field.$wrapper);
 }
+
+// Care Of (C/O): pre-fill Sales Invoice.custom_care_of from the customer's
+// Default Care Of (Customer.custom_default_care_of, patches/v0_5_3). Only on
+// an unsaved-or-draft invoice, and only when the field is blank or still holds
+// the previous customer's auto-filled default -- a name typed by the user is
+// never overwritten, and saved invoices keep what they were saved with.
+frappe.ui.form.on("Sales Invoice", {
+	refresh(frm) {
+		// Salesman: ZG System Settings -> "Show Salesman on Sales Invoice".
+		const sys = (frappe.boot.zatgo_core && frappe.boot.zatgo_core.system) || {};
+		frm.set_df_property("custom_salesman", "hidden", sys.show_salesman_on_invoice ? 0 : 1);
+		// What we auto-filled last, so a customer change can tell it from typing.
+		if (frm.__care_of_auto === undefined) frm.__care_of_auto = null;
+	},
+	async customer(frm) {
+		if (frm.doc.docstatus !== 0) return;
+		const current = (frm.doc.custom_care_of || "").trim();
+		const prevAuto = frm.__care_of_auto;
+		if (current && current !== prevAuto) return; // typed by the user: keep
+		let value = "";
+		if (frm.doc.customer) {
+			const r = await frappe.db.get_value("Customer", frm.doc.customer, "custom_default_care_of");
+			value = ((r && r.message && r.message.custom_default_care_of) || "").trim();
+		}
+		if (value === current) {
+			frm.__care_of_auto = value || null;
+			return;
+		}
+		frm.__care_of_auto = value || null;
+		await frm.set_value("custom_care_of", value);
+	},
+});

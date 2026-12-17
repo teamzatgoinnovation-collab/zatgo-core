@@ -90,4 +90,4 @@ class TestKasibAsiaCustomerIds(unittest.TestCase):
     def test_unrecognised_format_is_left_alone_and_reported(self) -> None:
         html, css, skipped = transform("<div>custom</div>", "body{}")
         self.assertEqual((html, css), ("<div>custom</div>", "body{}"))
-        self.assertEqual(len(skipped), 6)
+        self.assertEqual(len(skipped), 7)  # incl. "care of markup"

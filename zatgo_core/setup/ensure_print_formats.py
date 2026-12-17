@@ -31,6 +31,7 @@ _HTML = r"""
   .vti-cust td { padding: 3px 4px; vertical-align: top; }
   .vti-cust .lbl { width: 120px; white-space: nowrap; }
   .vti-cust .ar { text-align: right; direction: rtl; color: #333; width: 140px; }
+  .vti-cust .care-of td { overflow-wrap: anywhere; word-break: break-word; }
   .vti-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
   .vti-table th, .vti-table td {
     border: 1px solid #222; padding: 5px 4px; text-align: center; font-size: 10px;
@@ -61,7 +62,8 @@ _HTML = r"""
 {%- set cust_phone = cust.mobile_no or cust.get("phone") or "" -%}
 {%- set cust_addr = doc.address_display or "—" -%}
 {%- set qr_uri = tlv_to_png_data_uri(doc.get("zatca_qr_base64")) if doc.get("zatca_qr_base64") else "" -%}
-{%- set salesman = frappe.db.get_value("User", doc.owner, "full_name") or doc.owner -%}
+{%- set show_salesman = frappe.db.get_single_value("ZatGo System Settings", "show_salesman_on_invoice") -%}
+{%- set salesman = doc.get("custom_salesman") or frappe.db.get_value("User", doc.owner, "full_name") or doc.owner -%}
 {%- set paid_by = doc.get("mode_of_payment") or "" -%}
 {%- if not paid_by -%}
   {%- set pe = frappe.db.get_value("Payment Entry Reference", {"reference_doctype": "Sales Invoice", "reference_name": doc.name}, "parent") -%}
@@ -109,6 +111,13 @@ _HTML = r"""
       <td>{{ doc.customer_name or doc.customer }}</td>
       <td class="ar">: اسم الزبون</td>
     </tr>
+    {% if doc.get("custom_care_of") %}
+    <tr class="care-of">
+      <td class="lbl">C/O :</td>
+      <td dir="auto">{{ doc.custom_care_of }}</td>
+      <td class="ar">: عناية</td>
+    </tr>
+    {% endif %}
     <tr>
       <td class="lbl">TAX No :</td>
       <td>{{ cust_tax or "—" }}</td>
@@ -204,7 +213,7 @@ _HTML = r"""
           </tr>
         </table>
         <div style="margin-top:14px; text-align:right">
-          <div><b>SalesMan:</b> {{ salesman }}</div>
+          {% if show_salesman %}<div><b>SalesMan:</b> {{ salesman }}</div>{% endif %}
           <div>Mobile No: {{ phone or "—" }}</div>
         </div>
       </td>
@@ -308,6 +317,8 @@ _HTML_80MM = r"""
     {% if is_ret and doc.get("return_against") %}<tr><td class="k">Against</td><td>{{ doc.return_against }}</td></tr>{% endif %}
     <tr><td class="k">Date</td><td>{{ frappe.utils.formatdate(doc.posting_date, "dd/MM/yyyy") }}{% if doc.get("posting_time") %} {{ frappe.utils.format_time(doc.posting_time, "HH:mm") }}{% endif %}</td></tr>
     <tr><td class="k">Customer</td><td>{{ doc.customer_name or doc.customer }}</td></tr>
+    {% if frappe.db.get_single_value("ZatGo System Settings", "show_salesman_on_invoice") %}<tr><td class="k">Salesman</td><td>{{ doc.get("custom_salesman") or frappe.db.get_value("User", doc.owner, "full_name") or doc.owner }}</td></tr>{% endif %}
+    {% if doc.get("custom_care_of") %}<tr><td class="k">C/O</td><td dir="auto" style="overflow-wrap:anywhere;word-break:break-word">{{ doc.custom_care_of }}</td></tr>{% endif %}
     {% if cust_tax %}<tr><td class="k">VAT</td><td>{{ cust_tax }}</td></tr>{% endif %}
   </table>
   <hr/>
@@ -415,6 +426,9 @@ _DEMO_TAX_INVOICE_HTML = r"""  {# ERPNext / Frappe Print Format: Saudi VAT Tax �
         <div>
           <div class="label">Customer Name</div>
           <div class="value">{{ doc.customer_name or doc.customer }}</div>
+          {% if doc.get("custom_care_of") %}
+          <div class="value care-of" dir="auto"><span class="care-of-label">C/O:</span> {{ doc.custom_care_of }}</div>
+          {% endif %}
           <div class="label">Address</div>
           <div class="value">
             {% if customer_address %}{{ customer_address.address_line1 or "" }}{% if customer_address.city %}, {{ customer_address.city }}{% endif %}{% else %}{{ doc.address_display or "" }}{% endif %}
@@ -427,8 +441,10 @@ _DEMO_TAX_INVOICE_HTML = r"""  {# ERPNext / Frappe Print Format: Saudi VAT Tax �
         <div>
           <div class="label">User</div>
           <div class="value">{{ frappe.db.get_value("User", doc.owner, "full_name") or doc.owner }}</div>
+          {% if frappe.db.get_single_value("ZatGo System Settings", "show_salesman_on_invoice") %}
           <div class="label">Sales Person</div>
-          <div class="value">{{ doc.sales_partner or "—" }}</div>
+          <div class="value">{{ doc.get("custom_salesman") or doc.sales_partner or "—" }}</div>
+          {% endif %}
         </div>
         <div>
           <div class="label">Customer VAT No.</div>
@@ -739,6 +755,19 @@ html, body {
   font-weight: 700;
   min-height: 4mm;
   margin-bottom: 1.4mm;
+}
+
+/* Care Of sits right under the customer name: same type, tighter gap. */
+.value.care-of {
+  font-weight: 400;
+  min-height: 0;
+  margin-top: -1mm;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.care-of-label {
+  font-weight: 700;
 }
 
 /* ---------- Items ---------- */
@@ -1083,141 +1112,209 @@ QUOTATION_PRINT_FORMAT_NAME = "ZatGo Quotation"
 # company, so this works for any tenant using this print format.
 _QUOTATION_HTML = r"""
 <style>
-  .zq { font-family: DejaVu Sans, Arial, sans-serif; font-size: 11px; color: #1f2937; }
+  .zq { font-family: Poppins, Inter, "DejaVu Sans", Arial, sans-serif; font-size: 10.5px; color: #1f2937; line-height: 1.45; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .zq * { box-sizing: border-box; }
-  .zq-accent { color: #15803d; }
-  .zq-head { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-  .zq-head td { vertical-align: top; }
-  .zq-logo img { max-height: 60px; max-width: 180px; }
-  .zq-company-name { font-weight: 700; font-size: 13px; }
-  .zq-title { text-align: right; font-size: 26px; font-weight: 700; color: #15803d; margin: 0; }
-  .zq-meta { text-align: right; font-size: 10px; color: #4b5563; margin-top: 4px; }
-  .zq-meta b { color: #1f2937; }
-  .zq-tagline { font-size: 10px; font-weight: 700; color: #374151; margin: 10px 0 12px; }
-  .zq-boxes { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
-  .zq-boxes td { width: 50%; padding: 10px 12px; vertical-align: top; }
-  .zq-boxes .for { background: #f3f4f6; }
-  .zq-boxes .by { background: #ecfdf5; }
-  .zq-box-label { font-size: 9px; font-weight: 700; letter-spacing: 0.04em; color: #15803d; margin-bottom: 4px; }
-  .zq-box-name { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
-  .zq-section-label {
-    font-size: 11px; font-weight: 700; border-left: 3px solid #15803d; padding-left: 6px; margin: 14px 0 8px;
-  }
-  .zq-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
-  .zq-table th { background: #15803d; color: #fff; text-align: left; padding: 6px 8px; font-size: 10px; }
-  .zq-table th.num, .zq-table td.num { text-align: right; }
-  .zq-table td { padding: 8px; border-bottom: 1px solid #e5e7eb; font-size: 10.5px; vertical-align: top; }
-  .zq-table .item-name { font-weight: 700; }
-  .zq-table .item-desc { color: #6b7280; font-size: 9.5px; }
-  .zq-totals { width: 100%; border-collapse: collapse; margin-top: 12px; }
-  .zq-totals td { padding: 10px 12px; }
-  .zq-totals .grand { background: #ecfdf5; border-top: 2px solid #15803d; }
-  .zq-totals .grand-label { font-size: 9px; font-weight: 700; letter-spacing: 0.04em; color: #15803d; }
-  .zq-totals .grand-value { font-size: 16px; font-weight: 700; color: #15803d; }
-  .zq-terms { font-size: 10px; line-height: 1.5; color: #374151; }
-  .zq-sign { width: 100%; border-collapse: collapse; margin-top: 26px; }
-  .zq-sign td { width: 50%; padding-top: 26px; border-top: 1px solid #9ca3af; font-size: 10px; }
-  .zq-sign .lbl { font-size: 9px; color: #6b7280; }
-  .zq-footer { margin-top: 18px; text-align: center; font-size: 8.5px; color: #9ca3af; border-top: 1px solid #e5e7eb; padding-top: 6px; }
+  .zq table { width: 100%; border-collapse: collapse; }
+  .zq td, .zq th { vertical-align: top; }
+  .zq .r { text-align: right; } .zq .nw { white-space: nowrap; } .zq .c { text-align: center; }
+  .zq-top td { padding: 0; }
+  .zq-logo img { max-height: 70px; max-width: 200px; margin-bottom: 6px; }
+  .zq-cname { font-size: 15px; font-weight: 700; color: #064e3b; }
+  .zq-cmeta { font-size: 9.5px; color: #4b5563; line-height: 1.5; margin-top: 2px; }
+  .zq-title { text-align: right; font-size: 26px; line-height: 28px; font-weight: 700; letter-spacing: 2px; color: #0b8a4f; }
+  .zq-badge { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 3px; font-size: 9px; font-weight: 700; letter-spacing: .8px; background: #fef3c7; color: #92400e; }
+  .zq-badge.c { background: #fee2e2; color: #b91c1c; }
+  .zq-meta { margin-top: 8px; margin-left: auto; width: 100%; }
+  .zq-meta td { padding: 1px 0 !important; font-size: 10px; border: none !important; white-space: nowrap; } .zq-meta td:first-child { color: #6b7280; text-align: right; padding-right: 10px !important; } .zq-meta td:last-child { font-weight: 700; text-align: right; }
+  .zq-rule { height: 3px; background: #0b8a4f; margin: 14px 0 12px; }
+  .zq-parties td { width: 50%; padding: 0 14px 0 0; }
+  .zq-parties td + td { padding: 0 0 0 14px; border-left: 1px solid #e5e7eb; }
+  .zq-pl { font-size: 9px; font-weight: 700; letter-spacing: .08em; color: #0b8a4f; text-transform: uppercase; margin-bottom: 3px; }
+  .zq-pn { font-size: 13px; font-weight: 700; margin-bottom: 2px; word-break: break-word; }
+  .zq-pt1 { font-size: 10px; color: #374151; word-break: break-word; } .zq-pt1 b { color: #111827; }
+  .zq-items { margin-top: 16px; border: 1px solid #d1d5db; }
+  .zq-items thead { display: table-header-group; }
+  .zq-items th { background: #064e3b; color: #fff; text-align: left; padding: 8px 9px; font-size: 9px; letter-spacing: .07em; text-transform: uppercase; }
+  .zq-items td { padding: 9px; border-bottom: 1px solid #e5e7eb; font-size: 10px; }
+  .zq-items tr { page-break-inside: avoid; }
+  .zq-items tbody tr:nth-child(even) td { background: #f9fafb; }
+  .zq-items .nm { font-weight: 700; font-size: 10.5px; }
+  .zq-items .tp { display: inline-block; margin-top: 2px; padding: 0 6px; border-radius: 8px; background: #ecfdf5; color: #047857; font-size: 8.5px; font-weight: 600; }
+  .zq-items .ds { color: #6b7280; font-size: 9.5px; margin-top: 2px; }
+  .zq-items .ds p, .zq-items .ds div { margin: 0; } .zq-items .ds ul, .zq-items .ds ol { margin: 2px 0 0 16px; padding: 0; }
+  .zq-items .ds .ql-editor { padding: 0 !important; min-height: 0 !important; height: auto !important; line-height: inherit; }
+  .zq-items .amt { font-weight: 700; }
+  .zq-sum { margin-top: 12px; page-break-inside: avoid; }
+  .zq-sum > tbody > tr > td { padding: 0; }
+  .zq-words { padding-right: 24px !important; font-size: 10px; color: #374151; }
+  .zq-tot td { padding: 5px 9px; font-size: 10px; border-bottom: 1px solid #e5e7eb; }
+  .zq-tot td:first-child { color: #6b7280; }
+  .zq-tot .g td { background: #0b8a4f; color: #fff; font-size: 12px; font-weight: 700; padding: 8px 9px; border: none; }
+  .zq-tot .g + .g td { border-top: 1px solid rgba(255,255,255,.4); }
+  .zq-sec { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #064e3b; border-bottom: 1px solid #0b8a4f; padding-bottom: 3px; margin: 16px 0 6px; page-break-after: avoid; }
+  .zq-pt { list-style: decimal; padding: 0 0 0 16px; margin: 0; font-size: 10px; }
+  .zq-pt li { padding: 1px 0; }
+  .zq-terms { font-size: 10px; color: #374151; }
+  .zq-bank { page-break-inside: avoid; } .zq-bank td { width: 50%; padding: 6px 10px; background: #f3f4f6; font-size: 9.5px; border-right: 4px solid #fff; }
+  .zq-bank b { color: #111827; }
+  .zq-sign { margin-top: 18px; page-break-inside: avoid; }
+  .zq-sign td { width: 50%; padding: 0 14px; font-size: 9px; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; }
+  .zq-sign .sp { height: 46px; border-bottom: 1px solid #9ca3af; margin-bottom: 4px; }
+  .zq-sign .who { font-size: 11px; font-weight: 700; color: #111827; text-transform: none; letter-spacing: 0; }
+  .zq-foot { margin-top: 18px; border-top: 1px solid #0b8a4f; padding-top: 6px; text-align: center; font-size: 8.5px; color: #6b7280; }
 </style>
 {%- set company = frappe.get_doc("Company", doc.company) -%}
 {%- set customer = frappe.get_doc("Customer", doc.party_name) if doc.quotation_to == "Customer" else None -%}
-{%- set logo_url = company.company_logo -%}
+{%- set cname = doc.customer_name or doc.party_name -%}
+{%- set logo = company.company_logo -%}
+{%- set email = company.email or "" -%}
+{%- set phone = company.phone_no or "" -%}
+{%- set web = company.website or "" -%}
+{%- set cr = company.get("custom_company_registration") or "" -%}
+{%- set cur = doc.currency -%}
+{%- set caddr = frappe.get_all("Address", filters=[["Dynamic Link", "link_doctype", "=", "Company"], ["Dynamic Link", "link_name", "=", doc.company]], fields=["address_line1", "address_line2", "city", "pincode", "country"], order_by="is_your_company_address desc, is_primary_address desc", limit=1) -%}
+{%- set priced = doc.items | selectattr("amount") | list -%}
+{%- set free = doc.items | rejectattr("amount") | list -%}
+{%- set prepared_by = frappe.db.get_value("User", doc.owner, "full_name") or doc.owner -%}
+{%- macro money(v, c=None) -%}{{ c or cur }} {{ "{:,.2f}".format(frappe.utils.flt(v)) }}{%- endmacro -%}
+{#- Per-line currency (Quotation Item.zatgo_line_currency): totals per currency, never a mixed grand total -#}
+{%- set ns = namespace(cs=[], tot={}) -%}
+{%- for i in priced -%}
+  {%- set c = i.get("zatgo_line_currency") or cur -%}
+  {%- if c not in ns.cs -%}{%- set ns.cs = ns.cs + [c] -%}{%- endif -%}
+  {%- set _ = ns.tot.update({c: ns.tot.get(c, 0) + frappe.utils.flt(i.amount)}) -%}
+{%- endfor -%}
+{%- set mixed = ns.cs | length > 1 -%}
+{%- set vat_inc = (doc.taxes | selectattr("included_in_print_rate") | list | length) > 0 -%}
+{%- set std_terms = [
+  _("50% advance payment before project kick-off."),
+  _("50% payment upon completion of implementation and sign-off."),
+  _("Cloud renewal / subscription is billed annually, in advance."),
+  _("Additional customisation and any requirement outside the agreed scope will be charged extra."),
+] -%}
 
 <div class="zq">
-  <table class="zq-head">
-    <tr>
-      <td style="width:55%">
-        {% if logo_url %}
-        <div class="zq-logo"><img src="{{ logo_url }}" alt="{{ company.company_name }}"/></div>
-        {% else %}
-        <div class="zq-company-name">{{ company.company_name }}</div>
-        {% endif %}
-      </td>
-      <td style="width:45%">
-        <p class="zq-title">QUOTATION</p>
-        <div class="zq-meta">
-          <div>Ref: <b>#{{ doc.name }}</b></div>
-          <div>Date: <b>{{ frappe.utils.formatdate(doc.transaction_date, "dd MMM yyyy") }}</b></div>
-          {% if doc.valid_till %}<div>Valid: <b>{{ frappe.utils.formatdate(doc.valid_till, "dd MMM yyyy") }}</b></div>{% endif %}
-        </div>
-      </td>
-    </tr>
-  </table>
+  <table class="zq-top"><tr>
+    <td style="width:58%">
+      {% if logo %}<div class="zq-logo"><img src="{{ logo }}" alt="{{ company.company_name }}"/></div>{% endif %}
+      <div class="zq-cname">{{ company.company_name }}</div>
+      <div class="zq-cmeta">
+        {% if caddr %}{% set a = caddr[0] %}{{ a.address_line1 or "" }}{% if a.address_line2 %}, {{ a.address_line2 }}{% endif %}{% if a.city %}, {{ a.city }}{% endif %} {{ a.pincode or "" }}{% if a.country %}, {{ a.country }}{% endif %}<br>{% endif %}
+        {% if company.tax_id %}{{ _("VAT No.") }}: {{ company.tax_id }}{% endif %}{% if cr %} &nbsp;|&nbsp; {{ _("CR No.") }}: {{ cr }}{% endif %}
+        {% if company.tax_id or cr %}<br>{% endif %}
+        {% if phone %}{{ phone }}{% endif %}{% if email %}{% if phone %} &nbsp;|&nbsp; {% endif %}{{ email }}{% endif %}{% if web %}{% if phone or email %} &nbsp;|&nbsp; {% endif %}{{ web }}{% endif %}
+      </div>
+    </td>
+    <td style="width:42%">
+      <div class="zq-title">{{ _("QUOTATION") }}</div>
+      {%- if doc.docstatus == 2 -%}<div class="r"><span class="zq-badge c">{{ _("CANCELLED") }}</span></div>
+      {%- endif -%}
+      <table class="zq-meta">
+        <tr><td>{{ _("Quotation No.") }}</td><td>{{ doc.name }}</td></tr>
+        <tr><td>{{ _("Date") }}</td><td>{{ frappe.utils.formatdate(doc.transaction_date, "dd MMM yyyy") }}</td></tr>
+        {% if doc.valid_till %}<tr><td>{{ _("Valid Until") }}</td><td>{{ frappe.utils.formatdate(doc.valid_till, "dd MMM yyyy") }}</td></tr>{% endif %}
+        <tr><td>{{ _("Prepared By") }}</td><td>{{ prepared_by }}</td></tr>
+      </table>
+    </td>
+  </tr></table>
+  <div class="zq-rule"></div>
 
-  <table class="zq-boxes">
-    <tr>
-      <td class="for">
-        <div class="zq-box-label">PREPARED FOR</div>
-        <div class="zq-box-name">{{ doc.customer_name or doc.party_name }}</div>
-        {% if customer and customer.customer_primary_contact %}<div>{{ customer.customer_primary_contact }}</div>{% endif %}
-      </td>
-      <td class="by">
-        <div class="zq-box-label">PREPARED BY</div>
-        <div class="zq-box-name">{{ company.company_name }}</div>
-        {% if company.email %}<div>Email: {{ company.email }}</div>{% endif %}
-        {% if company.phone_no %}<div>Phone: {{ company.phone_no }}</div>{% endif %}
-        {% if company.website %}<div>Web: {{ company.website }}</div>{% endif %}
-      </td>
-    </tr>
-  </table>
+  <table class="zq-parties"><tr>
+    <td>
+      <div class="zq-pl">{{ _("Quotation To") }}</div>
+      <div class="zq-pn">{{ cname }}</div>
+      {% if doc.address_display %}<div class="zq-pt1">{{ doc.address_display | striptags if false else doc.address_display }}</div>{% endif %}
+      {% if doc.tax_id %}<div class="zq-pt1"><b>{{ _("VAT No.") }}:</b> {{ doc.tax_id }}</div>{% endif %}
+    </td>
+    <td>
+      <div class="zq-pl">{{ _("Contact & Project") }}</div>
+      {% if doc.contact_person or (customer and customer.customer_primary_contact) %}<div class="zq-pt1"><b>{{ _("Attention") }}:</b> {{ doc.contact_person or customer.customer_primary_contact }}</div>{% endif %}
+      {% if doc.contact_mobile %}<div class="zq-pt1"><b>{{ _("Mobile") }}:</b> {{ doc.contact_mobile }}</div>{% endif %}
+      {% if doc.contact_email %}<div class="zq-pt1"><b>{{ _("Email") }}:</b> {{ doc.contact_email }}</div>{% endif %}
+      {% if doc.title and doc.title != cname %}<div class="zq-pt1"><b>{{ _("Project") }}:</b> {{ doc.title }}</div>{% endif %}
+      <div class="zq-pt1"><b>{{ _("Currency") }}:</b> {{ ns.cs | join(" / ") if priced else cur }}</div>
+    </td>
+  </tr></table>
 
-  <div class="zq-section-label">COMMERCIALS</div>
-  <table class="zq-table">
-    <thead>
-      <tr>
-        <th style="width:6%">#</th>
-        <th style="width:54%">Description</th>
-        <th style="width:20%">Type</th>
-        <th class="num" style="width:20%">Amount</th>
-      </tr>
-    </thead>
+  <table class="zq-items">
+    <thead><tr>
+      <th class="c" style="width:5%">#</th>
+      <th>{{ _("Description") }}</th>
+      <th class="r" style="width:8%">{{ _("Qty") }}</th>
+      <th class="r" style="width:17%">{{ _("Unit Price") }}</th>
+      <th class="r" style="width:18%">{{ _("Amount") }}</th>
+    </tr></thead>
     <tbody>
       {% for item in doc.items %}
+      {% set ic = item.get("zatgo_line_currency") %}
       <tr>
-        <td>{{ loop.index }}</td>
-        <td>
-          <div class="item-name">{{ item.item_name or item.item_code }}</div>
-          {% if item.description and item.description != (item.item_name or item.item_code) %}
-          <div class="item-desc">{{ item.description | striptags }}</div>
-          {% endif %}
-        </td>
-        <td>{{ item.zatgo_billing_type or "—" }}</td>
-        <td class="num">{{ doc.currency }} {{ "{:,.2f}".format(frappe.utils.flt(item.amount)) }}</td>
+        <td class="c">{{ loop.index }}</td>
+        <td><div class="nm">{{ item.item_name or item.item_code }}</div>
+          {% if item.get("zatgo_billing_type") %}<span class="tp">{{ item.zatgo_billing_type }}</span>{% endif %}
+          {% if item.description and item.description != (item.item_name or item.item_code) %}<div class="ds">{{ item.description | safe }}</div>{% endif %}</td>
+        <td class="r nw">{{ "%g"|format(frappe.utils.flt(item.qty)) }} {{ item.uom or "" }}</td>
+        <td class="r nw">{{ money(item.rate, ic) }}</td>
+        <td class="r nw amt">{{ money(item.amount, ic) }}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
 
-  <table class="zq-totals">
-    <tr>
-      <td style="width:60%"></td>
-      <td class="grand" style="width:40%">
-        <div class="grand-label">GRAND TOTAL</div>
-        <div class="grand-value">{{ doc.currency }} {{ "{:,.2f}".format(frappe.utils.flt(doc.grand_total)) }}</div>
-      </td>
-    </tr>
-  </table>
+  <table class="zq-sum"><tr>
+    <td class="zq-words">{% if doc.in_words and not mixed %}<div class="zq-pl">{{ _("Amount in words") }}</div>{{ doc.in_words }}{% endif %}</td>
+    <td style="width:46%">
+      <table class="zq-tot">
+        {% if mixed %}
+          {% for c in ns.cs %}<tr class="g"><td>{{ _("Total") }} ({{ c }})</td><td class="r nw">{{ money(ns.tot[c], c) }}</td></tr>{% endfor %}
+        {% else %}
+        {% if doc.discount_amount or doc.taxes %}<tr><td>{{ _("Sub Total") }}</td><td class="r nw">{{ money(doc.total) }}</td></tr>{% endif %}
+        {% if doc.discount_amount %}<tr><td>{{ _("Discount") }}{% if doc.additional_discount_percentage %} ({{ doc.additional_discount_percentage }}%){% endif %}</td><td class="r nw">- {{ money(doc.discount_amount | abs) }}</td></tr>{% endif %}
+        {% for t in doc.taxes %}{% if t.tax_amount %}<tr><td>{{ t.description }}{% if t.rate %} ({{ t.rate }}%){% endif %}{% if t.included_in_print_rate %} <small>({{ _("included") }})</small>{% endif %}</td><td class="r nw">{{ money(t.tax_amount) }}</td></tr>{% endif %}{% endfor %}
+        <tr class="g"><td>{{ _("Grand Total") }}</td><td class="r nw">{{ money(doc.grand_total) }}</td></tr>
+        {% endif %}
+      </table>
+    </td>
+  </tr></table>
 
-  {% if doc.terms %}
-  <div class="zq-section-label">TERMS &amp; CONDITIONS</div>
-  <div class="zq-terms">{{ doc.terms }}</div>
+  {% if free %}
+  <div class="zq-sec">{{ _("Scope of Work") }}</div>
+  <ul class="zq-pt" style="list-style: disc">
+    {% for i in free %}<li><b>{{ i.item_name or i.item_code }}</b>{% if i.description and i.description != i.item_name %}: {{ i.description | striptags }}{% endif %}</li>{% endfor %}
+  </ul>
   {% endif %}
 
-  <table class="zq-sign">
-    <tr>
-      <td>
-        <div class="zq-box-name">{{ company.company_name }}</div>
-        <div class="lbl">AUTHORIZED SIGNATORY</div>
-      </td>
-      <td>
-        <div class="zq-box-name">{{ doc.customer_name or doc.party_name }}</div>
-        <div class="lbl">CLIENT ACCEPTANCE / CONFIRMATION</div>
-      </td>
-    </tr>
-  </table>
+  {% if doc.get("custom_narration") %}
+  <div class="zq-sec">{{ _("Additional Notes") }}</div>
+  <div class="zq-terms" style="white-space: pre-line">{{ doc.custom_narration }}</div>
+  {% endif %}
 
-  <div class="zq-footer">{{ company.company_name }} &nbsp;|&nbsp; Quotation #{{ doc.name }} &nbsp;|&nbsp; Confidential</div>
+  <div class="zq-sec">{{ _("Terms & Conditions") }}</div>
+  {% if doc.payment_schedule | length > 1 %}
+  <ul class="zq-pt">{% for p in doc.payment_schedule %}<li>{{ p.description or p.payment_term or _("Payment") }}{% if p.invoice_portion %} &mdash; {{ frappe.utils.flt(p.invoice_portion) }}% ({{ money(p.payment_amount) }}){% endif %}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if doc.terms %}<div class="zq-terms">{{ doc.terms }}</div>
+  {% else %}
+  <ol class="zq-pt">
+    {% for t in std_terms %}<li>{{ t }}</li>{% endfor %}
+    {% if vat_inc %}<li>{{ _("Prices are inclusive of Value Added Tax (VAT).") }}</li>{% elif doc.taxes %}<li>{{ _("Prices are exclusive of Value Added Tax (VAT).") }}</li>{% endif %}
+    {% if doc.valid_till %}<li>{{ _("This quotation is valid until") }} {{ frappe.utils.formatdate(doc.valid_till, "dd MMM yyyy") }}.</li>{% endif %}
+  </ol>
+  {% endif %}
+
+  {% if company.get("vansale_bank_1_name") %}
+  <div class="zq-sec">{{ _("Bank Details") }}</div>
+  <table class="zq-bank"><tr>
+    <td><b>{{ company.vansale_bank_1_name }}</b><br>{{ _("Account No.") }}: {{ company.get("vansale_bank_1_account") or "" }}<br>IBAN: {{ company.get("vansale_bank_1_iban") or "" }}</td>
+    <td>{% if company.get("vansale_bank_2_name") %}<b>{{ company.vansale_bank_2_name }}</b><br>{{ _("Account No.") }}: {{ company.get("vansale_bank_2_account") or "" }}<br>IBAN: {{ company.get("vansale_bank_2_iban") or "" }}{% endif %}</td>
+  </tr></table>
+  {% endif %}
+
+  <table class="zq-sign"><tr>
+    <td><div class="sp"></div>{{ _("Authorized Signatory") }}<div class="who">{{ company.company_name }}</div></td>
+    <td><div class="sp"></div>{{ _("Client Acceptance / Confirmation") }}<div class="who">{{ cname }}</div></td>
+  </tr></table>
+
+  <div class="zq-foot">{{ company.company_name }}{% if email %} &nbsp;|&nbsp; {{ email }}{% endif %}{% if phone %} &nbsp;|&nbsp; {{ phone }}{% endif %} &nbsp;|&nbsp; {{ _("Quotation") }} {{ doc.name }}</div>
 </div>
 """
 
@@ -2245,6 +2342,46 @@ _KASIB_ASIA_OLD_INVOICE_NO_CSS = ".invoice-number {\n    left: 69.51%;\n    top:
 _KASIB_ASIA_NEW_INVOICE_NO_CSS = ".invoice-number {\n    left: 66%;\n    top: 19.44%;\n\n    width: 20.5%;"
 
 
+# Care Of (C/O). The form is pre-printed: the rows right under the customer
+# name are the VAT/CR band (fully used) and the address band, so the line is
+# drawn in the address band, to the right of the address box. The exact spot
+# must be eyeballed on a real print of the artwork and tuned in Desk if needed.
+_KASIB_ASIA_CARE_OF_MARKER = "customer-care-of"
+_KASIB_ASIA_CARE_OF_CSS_MARKER = ".customer-care-of"
+_KASIB_ASIA_CARE_OF_ANCHOR_RE = re.compile(
+    r'(<div class="dynamic-field customer-name-arabic[^>]*>\s*\{\{\s*customer_name_ar\s*\}\}\s*</div>)'
+)
+_KASIB_ASIA_CARE_OF_HTML = """
+
+    {% if doc.custom_care_of %}
+    <div class="dynamic-field customer-care-of wrap" dir="auto">
+      <span class="co-label">C/O:</span> {{ doc.custom_care_of }}
+    </div>
+    {% endif %}"""
+_KASIB_ASIA_CARE_OF_CSS = """.customer-care-of {
+    left: 50%;
+    top: 27.53%;
+
+    width: 37%;
+    height: 3.2%;
+
+    padding-top: 2.2mm;
+
+    font-size: 8pt;
+    line-height: 1.2;
+
+    /* long names wrap to two lines, then are cut cleanly */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.customer-care-of .co-label {
+    font-weight: bold;
+}
+"""
+
+
 def _kasib_asia_customer_ids_transform(html: str, css: str) -> tuple[str, str, list[str]]:
     """Pure string transform behind _ensure_kasib_asia_customer_ids().
 
@@ -2296,6 +2433,16 @@ def _kasib_asia_customer_ids_transform(html: str, css: str) -> tuple[str, str, l
 
     # 5. Stray "cr" typo in the Arabic contact numbers.
     html = _KASIB_ASIA_STRAY_CR_RE.sub(r"\1", html)
+
+    # 6. Care Of (C/O) line under the customer name.
+    if _KASIB_ASIA_CARE_OF_MARKER not in html:
+        if _KASIB_ASIA_CARE_OF_ANCHOR_RE.search(html):
+            html = _KASIB_ASIA_CARE_OF_ANCHOR_RE.sub(lambda m: m.group(0) + _KASIB_ASIA_CARE_OF_HTML, html, count=1)
+        else:
+            skipped.append("care of markup")
+    # css only alongside the markup -- never orphan rules on a template left as-is
+    if _KASIB_ASIA_CARE_OF_MARKER in html and _KASIB_ASIA_CARE_OF_CSS_MARKER not in css:
+        css = css.rstrip() + "\n\n" + _KASIB_ASIA_CARE_OF_CSS
 
     return html, css, skipped
 

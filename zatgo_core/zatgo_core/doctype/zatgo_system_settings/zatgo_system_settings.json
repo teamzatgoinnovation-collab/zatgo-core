@@ -33,6 +33,7 @@
   "autofill_payment_accounts",
   "autofill_source_warehouse",
   "autofill_payment_entry_account",
+  "show_salesman_on_invoice",
   "enable_ifrs_reports",
   "apps_tab",
   "appearance_section",
@@ -240,6 +241,13 @@
    "label": "Auto-fill Account Paid To / Paid From on Payment Entry"
   },
   {
+   "default": "0",
+   "description": "Ticked: Sales Invoice shows a Salesman field (ERPNext Sales Person) and the printed invoice shows the salesman (the invoice creator when none is picked). Unticked: the field is hidden and no salesman line is printed.",
+   "fieldname": "show_salesman_on_invoice",
+   "fieldtype": "Check",
+   "label": "Show Salesman on Sales Invoice"
+  },
+  {
    "fieldname": "apps_tab",
    "fieldtype": "Tab Break",
    "label": "Apps"
@@ -368,7 +376,7 @@
  "issingle": 1,
  "istable": 0,
  "links": [],
- "modified": "2026-11-28 07:00:00.000000",
+ "modified": "2026-12-07 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "ZatGo Core",
  "name": "ZatGo System Settings",

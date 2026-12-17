@@ -145,6 +145,7 @@ def boot_session(bootinfo: Any) -> None:
                     "maintenance_mode": doc.get("maintenance_mode"),
                     "autofill_payment_accounts": doc.get("autofill_payment_accounts"),
                     "enable_ifrs_reports": doc.get("enable_ifrs_reports"),
+                    "show_salesman_on_invoice": doc.get("show_salesman_on_invoice"),
                 }
 
         flags = []

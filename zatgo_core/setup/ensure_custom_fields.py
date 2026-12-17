@@ -57,6 +57,7 @@ def ensure_custom_fields() -> None:
     _run("warehouse selectable field", _ensure_warehouse_selectable_field)
     _run("warehouse transfer point field", _ensure_warehouse_transfer_point_field)
     _run("offline receipt field", _ensure_offline_receipt_field)
+    _run("care of fields", _ensure_care_of_fields)
 
 
 def _run(label: str, fn) -> None:
@@ -229,5 +230,11 @@ def _ensure_multi_payment_fields() -> None:
 
 def _ensure_narration_fields() -> None:
     from zatgo_core.patches.v0_2_5.add_narration_fields import execute
+
+    execute()
+
+
+def _ensure_care_of_fields() -> None:
+    from zatgo_core.patches.v0_6_1.add_care_of_fields import execute
 
     execute()
