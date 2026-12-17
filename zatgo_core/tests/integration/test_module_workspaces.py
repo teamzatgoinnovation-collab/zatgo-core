@@ -4,10 +4,12 @@ and hiding never switches a module's functions off."""
 from __future__ import annotations
 
 import json
+from unittest.mock import patch
 
 import frappe
 from frappe.tests.classes.integration_test_case import IntegrationTestCase
 
+from zatgo_core.patches.v0_6_2 import item_wise_report_links
 from zatgo_core.services import module_settings, module_workspaces
 
 
@@ -103,3 +105,32 @@ class TestModuleWorkspaces(IntegrationTestCase):
         visible = [s.name for s in self.installed_specs() if _visible(s.name)]
         self.assertEqual(visible, ["ZatGo Sales"])
         self.assertTrue(module_settings.is_enabled("accounting") and module_settings.is_enabled("inventory"))
+
+    def test_item_wise_links_follow_what_the_site_uses(self) -> None:
+        """No orders: the invoice register replaces the order history. Orders: both. Removed link: left alone."""
+        _, history, register, order = item_wise_report_links.LINKS[1]
+
+        def links() -> list[str]:
+            return [r.link_to for r in frappe.get_doc("Workspace", "ZatGo Purchase").links if "Item-wise" in (r.link_to or "")]
+
+        def seed() -> None:
+            ws = frappe.get_doc("Workspace", "ZatGo Purchase")
+            row = next(r for r in ws.links if r.link_to in (history, register))
+            row.update({"label": history, "link_to": history})
+            ws.set("links", [r for r in ws.links if r is row or r.link_to not in (history, register)])
+            ws.flags.ignore_links = True
+            ws.save(ignore_permissions=True)
+
+        exists = frappe.db.exists
+        for has_orders, expected in ((False, [register]), (True, [history, register])):
+            seed()
+            fake = lambda dt, *a, **k: has_orders if dt == order else exists(dt, *a, **k)
+            with patch.object(frappe.db, "exists", side_effect=fake):
+                self.assertTrue(item_wise_report_links.repoint("ZatGo Purchase", history, register, order))
+                self.assertEqual(links(), expected)
+                self.assertFalse(item_wise_report_links.repoint("ZatGo Purchase", history, register, order)
+                                 and links() != expected)
+
+        self.assertFalse(item_wise_report_links.repoint("ZatGo Purchase", "Purchase Order Trends", register, order))
+        seed()  # leave the site as a migrate would
+        item_wise_report_links.repoint("ZatGo Purchase", history, register, order)

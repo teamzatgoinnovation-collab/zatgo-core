@@ -1,5 +1,12 @@
 # Changelog — ZatGo Core
 
+## Unreleased
+
+### Fixed
+- ZatGo Sales and ZatGo Purchase link the invoice-based item-wise registers. ERPNext's "Item-wise … History"
+  reports read orders only, so they were empty on sites that invoice directly. Patch `v0_6_2` updates existing
+  sites (**needs `bench migrate`**); where a site has submitted orders the old link is kept and the register added.
+
 ## 1.0.0 — 2026-11-28
 
 The re-engineering programme (Phases 0–15, see `IMPLEMENTATION_PLAN.md`). **Needs `bench migrate` and
