@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Fixed
+- Print format seeding no longer stops on a site whose "PDF Generator" list does not offer chrome, so the formats
+  after that point are refreshed again (**needs `bench migrate`**).
 - ZatGo Sales and ZatGo Purchase link the invoice-based item-wise registers. ERPNext's "Item-wise … History"
   reports read orders only, so they were empty on sites that invoice directly. Patch `v0_6_2` updates existing
   sites (**needs `bench migrate`**); where a site has submitted orders the old link is kept and the register added.

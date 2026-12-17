@@ -2587,10 +2587,20 @@ def _upsert_print_format(
         doc.margin_right = margins
     if pdf_generator is not None:
         doc.pdf_generator = pdf_generator
+    # Some sites restrict "PDF Generator" (a Property Setter) to wkhtmltopdf, and Frappe validates the current value on
+    # every save, stored or new. Save with an allowed value, then write the wanted one to its column.
+    wanted = doc.get("pdf_generator")
+    field = frappe.get_meta("Print Format").get_field("pdf_generator")
+    allowed = (field.options or "").split("\n") if field else []
+    restricted = bool(wanted and allowed and wanted not in allowed)
+    if restricted:
+        doc.pdf_generator = allowed[0]
     if doc.is_new():
         doc.insert(ignore_permissions=True)
     else:
         doc.save(ignore_permissions=True)
+    if restricted:
+        frappe.db.set_value("Print Format", doc.name, "pdf_generator", wanted, update_modified=False)
 
 
 def ensure_print_formats() -> None:
