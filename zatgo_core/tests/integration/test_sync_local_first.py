@@ -157,3 +157,69 @@ class TestSyncBatchFinancial(IntegrationTestCase):
         res = self._run({"id": "x", "entity_type": "journal_entry", "op": "create", "client_id": "c", "payload": {}})[0]
         self.assertFalse(res["success"])
         self.assertEqual(res["status"], 417)
+
+
+class TestAccountingCreateReplay(IntegrationTestCase):
+    """The desktop accounting app queues these creates while the site is unreachable and replays them with the
+    ORIGINAL client_id. A replay (the first reply was lost, or two sends overlap) must return the first document."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        cls.company = get_or_create_test_company()
+        cls.item_code = f"LF-SVC-{random_string(6).upper()}"
+        frappe.get_doc(
+            {
+                "doctype": "Item",
+                "item_code": cls.item_code,
+                "item_name": cls.item_code,
+                "item_group": frappe.db.get_value("Item Group", {"is_group": 0}, "name"),
+                "stock_uom": "Nos",
+                "is_stock_item": 0,
+            }
+        ).insert(ignore_permissions=True)
+        cls.customer = _customer("LF Accounting Customer")
+
+    def setUp(self) -> None:
+        frappe.set_user("Administrator")
+
+    def test_invoice_create_replay_returns_the_same_invoice(self) -> None:
+        from zatgo_core.api.v1.accounting import invoices
+
+        cid = f"lf-acc-{random_string(8)}"
+        args = {
+            "customer": self.customer,
+            "items": [{"item_code": self.item_code, "qty": 1, "rate": 10}],
+            "company": self.company,
+            "client_id": cid,
+        }
+        first = invoices.create(**args)
+        second = invoices.create(**args)  # replayed after a lost reply
+        self.assertTrue(first["success"], first)
+        self.assertEqual(first["data"]["name"], second["data"]["name"])
+        self.assertTrue(second["meta"].get("idempotent"))
+        self.assertEqual(frappe.db.count("Sales Invoice", {"zatgo_client_id": cid}), 1)
+
+    def test_customer_create_replay_returns_the_same_customer(self) -> None:
+        from zatgo_core.api.v1.accounting import customers
+
+        cid = f"lf-cust-{random_string(8)}"
+        name = f"LF Replay {random_string(6)}"
+        first = customers.create(customer_name=name, client_id=cid)
+        second = customers.create(customer_name=name, client_id=cid)
+        self.assertTrue(first["success"], first)
+        self.assertEqual(first["data"]["name"], second["data"]["name"])
+        self.assertEqual(frappe.db.count("Customer", {"zatgo_client_id": cid}), 1)
+
+    def test_every_create_the_desktop_queues_takes_a_client_id(self) -> None:
+        """Guards the allow-list in desktop-accounting's gateway: a create without client_id is never queued."""
+        import inspect
+        from importlib import import_module
+
+        for path in (
+            "invoices.create", "invoices.create_return", "purchase_invoices.create", "purchase_invoices.create_return",
+            "payments.create_receive", "payments.create_pay", "journals.create", "customers.create", "suppliers.create",
+        ):
+            mod, fn = path.split(".")
+            sig = inspect.signature(getattr(import_module(f"zatgo_core.api.v1.accounting.{mod}"), fn))
+            self.assertIn("client_id", sig.parameters, path)
