@@ -42,6 +42,7 @@ NOT_LICENSED: dict[str, str] = {
     "zatgo_core.api.v1.documentation.meta.": "API documentation (no data)",
     "zatgo_core.api.v1.erp_summary.": "Desk summary of the user's own permitted data (reads only)",
     "zatgo_core.api.v1.sync.batch.": "client batch sync: every document it writes passes the document gate",
+    "zatgo_core.api.v1.sync.changes.": "client delta feed: read-only, DocType read permission applies",
     # portals: website users of a customer / supplier, not licensed seats
     "zatgo_core.api.v1.customer_portal.": "customer portal (website users; reads their own orders)",
     "zatgo_core.api.v1.vendor_portal.": "supplier portal (website users; reads their own purchase orders)",

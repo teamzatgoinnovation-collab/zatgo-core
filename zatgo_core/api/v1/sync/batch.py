@@ -11,6 +11,7 @@ from zatgo_core.api.response import ok
 from zatgo_core.api.validators import require_login
 from zatgo_core.services.customer_sync_ops import sync_customer_op
 from zatgo_core.services.item_sync_ops import sync_item_op
+from zatgo_core.services.sync_batch_ops import AppOff, OpRefused, run_create, status_for, supported_entities
 
 
 @frappe.whitelist(methods=["POST"])
@@ -75,11 +76,19 @@ def batch(operations: str | list | None = None) -> dict[str, Any]:
                     base_modified=raw.get("base_modified"),
                     force=raw.get("force") or 0,
                 )
+            elif entity in supported_entities():
+                # Financial documents: create only, replayed through the online endpoint (same checks, same
+                # idempotency on client_id). A submitted document is never edited here.
+                operation = str(raw.get("op") or "create").lower()
+                if operation != "create":
+                    raise OpRefused(f"{entity}: only create is supported (cancel/return is its own op)")
+                resp = run_create(entity, str(raw.get("client_id") or ""), raw.get("payload") or {})
             else:
                 results.append(
                     {
                         "id": local_id,
                         "success": False,
+                        "status": 417,
                         "error": f"unsupported entity_type: {entity}",
                     }
                 )
@@ -97,12 +106,22 @@ def batch(operations: str | list | None = None) -> dict[str, Any]:
                 }
             )
         except Exception as exc:
-            frappe.db.rollback(save_point=save_point)
-            frappe.log_error(title="VanSale batch sync op failed")
+            try:
+                frappe.db.rollback(save_point=save_point)
+            except Exception:
+                # A financial service commits/rolls back on its own, which ends the savepoint: fall back to a
+                # full rollback so one failed op can never take the rest of the batch down.
+                frappe.db.rollback()
+            # `status` is what the client's retry classifier reads (401/403 pause, 404 feature off, 5xx retry,
+            # other 4xx park). Only unexpected errors (500) are logged: the rest are the caller's to fix.
+            status = 404 if isinstance(exc, AppOff) else getattr(exc, "status", None) or status_for(exc)
+            if status >= 500:
+                frappe.log_error(title="VanSale batch sync op failed")
             results.append(
                 {
                     "id": local_id,
                     "success": False,
+                    "status": status,
                     "error": str(exc),
                 }
             )
@@ -118,5 +137,6 @@ def batch(operations: str | list | None = None) -> dict[str, Any]:
             "conflicts": conflicts,
             "failed": failed,
             "total": len(results),
+            "truncated": max(0, len(ops) - len(results)),
         },
     )
