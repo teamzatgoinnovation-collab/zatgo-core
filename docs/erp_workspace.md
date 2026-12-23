@@ -55,6 +55,13 @@ also *grants* the document rights below, so it works for a user who has none of 
 links their own document rights allow. A user whose **Default Workspace** (User form → Settings) is ZatGo ERP opens it from a bare
 `/desk`.
 
+**A user who may use ZatGo ERP and nothing else:** give them the role **ZatGo Accounts & Inventory** and no other working role
+(no System Manager, no ERPNext role; ticking "Desk User" is automatic). `services/erp_only.py` then trims their Desk to ZatGo ERP:
+the Apps screen, the sidebar and the workspace list show only it, and a bare `/desk` opens it. Give them any other working role
+and they get the normal Desk again; Administrator is never trimmed. This is navigation only: what they can open or change is
+decided by their document rights (the role grants rights on the ERP documents only), so a typed URL to another screen is refused
+by permissions, not hidden. A role change applies on the user's next page load. Menu search may still list other screens by name.
+
 Release 1.0.1 (`patches/v1_0_1/restrict_zatgo_erp_to_role.py`) gave the role once to every enabled desk user who held an old
 role, so nobody lost the workspace; remove it where it is not wanted. Role changes on the workspace or icon in Desk are kept
 (migrate no longer resets them).

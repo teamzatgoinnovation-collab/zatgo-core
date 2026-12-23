@@ -108,14 +108,17 @@ def _start_route() -> str | None:
     """The Desk route a bare /desk redirects to, or None.
 
     Frappe's own Default Workspace only decides the website home page; the Desk starts on the Apps (desktop) screen.
-    A user whose Default Workspace is "ZatGo ERP" gets that workspace instead, so their choice is what they open."""
+    A user whose Default Workspace is "ZatGo ERP" gets that workspace instead, so their choice is what they open; a user who
+    may use ZatGo ERP and nothing else (services/erp_only.py) always does."""
     from zatgo_core.services import erp_workspace
+
+    from zatgo_core.services import erp_only
 
     user = frappe.session.user
     if user == "Guest":
         return None
     try:
-        if frappe.get_cached_value("User", user, "default_workspace") != erp_workspace.NAME:
+        if not erp_only.is_erp_only(user) and frappe.get_cached_value("User", user, "default_workspace") != erp_workspace.NAME:
             return None
         if not frappe.db.exists("Workspace", erp_workspace.NAME):
             return None
@@ -187,6 +190,13 @@ def boot_session(bootinfo: Any) -> None:
         _zatgo_folder_children(bootinfo)
     except Exception:
         frappe.logger("zatgo_core").exception("boot_session enrichment failed")
+    try:
+        # A user whose only role is ZatGo ERP's sees ZatGo ERP only (services/erp_only.py).
+        from zatgo_core.services import erp_only
+
+        erp_only.filter_boot(bootinfo)
+    except Exception:
+        frappe.logger("zatgo_core").exception("ZatGo ERP-only Desk filter failed")
     try:
         # Last, after every entry above exists: leave out what only unlicensed features use (navigation only;
         # licensing/gate.py is what refuses). Does nothing while no licence is enforced.
