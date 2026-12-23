@@ -55,10 +55,16 @@ class TestErpWorkspace(unittest.TestCase):
         # a Dashboard named like an existing Workspace Sidebar (e.g. "Accounts") would switch the sidebar away
         self.assertNotIn(erp_workspace.DASHBOARD, ("Accounts", "Stock", "Selling", "Buying"))
 
-    def test_standard_erpnext_roles_see_the_workspace_too(self):
+    def test_only_the_zatgo_role_sees_the_workspace(self):
+        self.assertEqual(erp_workspace.ROLES, (erp_workspace.ROLE,))
         for role in ("System Manager", "Accounts User", "Sales User", "Purchase User", "Stock User"):
-            self.assertIn(role, erp_workspace.ROLES)
-        self.assertEqual(erp_workspace.ROLES[0], erp_workspace.ROLE)
+            self.assertNotIn(role, erp_workspace.ROLES)
+            self.assertIn(role, erp_workspace.LEGACY_ROLES)  # only the one-time grant (patches/v1_0_1) uses these
+
+    def test_shipped_workspace_file_lists_only_that_role(self):
+        with open(WS_FILE) as f:
+            shipped = json.load(f)
+        self.assertEqual([r["role"] for r in shipped["roles"]], [erp_workspace.ROLE])
 
     def test_dashboard_shortcut_is_in_the_workspace_file_and_its_page_content(self):
         with open(WS_FILE) as f:

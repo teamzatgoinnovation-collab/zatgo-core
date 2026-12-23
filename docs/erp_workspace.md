@@ -47,11 +47,17 @@ workspace (it must stay a block on the page, or Frappe's editor drops it) and sh
 `zatgo_core/zatgo_core_dashboard/zatgo_erp_dashboard/`.
 
 ## Who sees it
-The workspace and its Apps-screen icon are open to **ZatGo Accounts & Inventory**, System Manager and ERPNext's working roles
-(Accounts, Sales, Purchase, Stock and Manufacturing users and managers), so existing staff see it without any change. Each person
-still sees only the links their own document rights allow. **ZatGo Accounts & Inventory** is the role that *grants* the rights below:
-give it to a user who has none of the ERPNext roles. A user whose **Default Workspace** (User form → Settings) is ZatGo ERP
-opens it from a bare `/desk`.
+ZatGo ERP is for **selected users**: the workspace and its Apps-screen icon are open only to users who hold **ZatGo Accounts &
+Inventory**, plus Administrator (who holds every role and keeps full power, as in stock ERPNext). An administrator chooses the
+users by adding or removing that role on the User (Roles tab) or through a Role Profile. System Manager and ERPNext's working
+roles (Accounts, Sales, Purchase, Stock, Manufacturing) do **not** see it by default; their ERPNext screens are unchanged. The role
+also *grants* the document rights below, so it works for a user who has none of the ERPNext roles. Each person still sees only the
+links their own document rights allow. A user whose **Default Workspace** (User form → Settings) is ZatGo ERP opens it from a bare
+`/desk`.
+
+Release 1.0.1 (`patches/v1_0_1/restrict_zatgo_erp_to_role.py`) gave the role once to every enabled desk user who held an old
+role, so nobody lost the workspace; remove it where it is not wanted. Role changes on the workspace or icon in Desk are kept
+(migrate no longer resets them).
 
 **What the role may do** (`setup/ensure_erp_perms.py`, least privilege, no cancel / delete):
 - Transactions: read, write, create, submit, print, email, report, export.

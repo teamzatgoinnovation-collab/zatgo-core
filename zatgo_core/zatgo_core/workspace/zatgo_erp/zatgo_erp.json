@@ -337,50 +337,6 @@
   {
    "doctype": "Has Role",
    "role": "ZatGo Accounts & Inventory"
-  },
-  {
-   "doctype": "Has Role",
-   "role": "System Manager"
-  },
-  {
-   "doctype": "Has Role",
-   "role": "Accounts User"
-  },
-  {
-   "doctype": "Has Role",
-   "role": "Accounts Manager"
-  },
-  {
-   "doctype": "Has Role",
-   "role": "Sales User"
-  },
-  {
-   "doctype": "Has Role",
-   "role": "Sales Manager"
-  },
-  {
-   "doctype": "Has Role",
-   "role": "Purchase User"
-  },
-  {
-   "doctype": "Has Role",
-   "role": "Purchase Manager"
-  },
-  {
-   "doctype": "Has Role",
-   "role": "Stock User"
-  },
-  {
-   "doctype": "Has Role",
-   "role": "Stock Manager"
-  },
-  {
-   "doctype": "Has Role",
-   "role": "Manufacturing User"
-  },
-  {
-   "doctype": "Has Role",
-   "role": "Manufacturing Manager"
   }
  ],
  "sequence_id": 2.0,

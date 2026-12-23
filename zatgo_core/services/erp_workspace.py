@@ -9,8 +9,8 @@ What this module holds are the **defaults** a site starts with: SECTIONS (cards 
 synced files. A later release that adds a default item reaches existing sites through `ensure_default_items()`: added once,
 never removed, never overwriting what the site changed (an item an administrator deleted stays deleted).
 
-The role ROLE ("ZatGo Accounts & Inventory", setup/ensure_erp_perms.py gives it the document rights the links need) and ERPNext's
-working roles see the workspace. `sync_erp_desk()` (called from setup/ensure_core_desk.py) runs on install and every migrate.
+Only the role ROLE ("ZatGo Accounts & Inventory", setup/ensure_erp_perms.py gives it the document rights the links need) sees
+the workspace (and Administrator): an administrator picks the users by giving them that role. `sync_erp_desk()` (called from setup/ensure_core_desk.py) runs on install and every migrate.
 This is separate from the "ZatGo" entry, which stays the platform-settings place (services/core_sidebar.py).
 """
 
@@ -59,12 +59,16 @@ DASHBOARD_CARDS = tuple(c[0] for c in NUMBER_CARDS) + (
     "Total Stock Value",
 )
 
-# Who sees the workspace and its Apps-screen icon: the role that owns it (ROLE, made by setup/ensure_roles.py), System
-# Manager and ERPNext's own working roles, so existing staff need nothing extra. What each person can open inside it is
-# still decided by their own document rights (Frappe hides a link they may not use); ROLE is the one that grants those rights
-# (setup/ensure_erp_perms.py). ERPNext standard roles only: they exist when the Workspace file is imported (ZG roles do not yet
-# on a fresh install).
-STANDARD_ROLES = (
+# Who sees the workspace and its Apps-screen icon: only the users who hold ROLE (made by setup/ensure_roles.py), plus
+# Administrator, who holds every role. An administrator chooses the users by adding or removing that role on the User (or
+# through a Role Profile). System Manager and ERPNext's working roles do NOT see it by default. What each person can open
+# inside it is still decided by their own document rights (Frappe hides a link they may not use); ROLE grants those rights
+# (setup/ensure_erp_perms.py). The ERPNext screens themselves are unchanged for everyone.
+ROLES = (ROLE,)
+# Until 1.0.1 these ERPNext roles saw the workspace too. patches/v1_0_1/restrict_zatgo_erp_to_role.py gives ROLE once to the
+# users who held one of them, so nobody loses access on the release that restricts it; it is the only use of this list.
+# ERPNext standard roles only: they exist when the Workspace file is imported (ZG roles do not yet on a fresh install).
+LEGACY_ROLES = (
     "System Manager",
     "Accounts User",
     "Accounts Manager",
@@ -77,7 +81,6 @@ STANDARD_ROLES = (
     "Manufacturing User",
     "Manufacturing Manager",
 )
-ROLES = (ROLE,) + STANDARD_ROLES
 
 # migrate re-imports a synced file only when its `modified` is newer than the site's copy, which OVERWRITES the site's copy.
 # So WORKSPACE_MODIFIED stays as it is (the workspace is the site's to edit; new default items go through
@@ -398,7 +401,8 @@ def sync_erp_desk() -> None:
         icon.insert(ignore_permissions=True)
     else:
         # An icon that already exists (made by Frappe from an older workspace of this name, or by an earlier version) is
-        # brought to what this app ships: picture, target, app, visible, top level -- and the Workspace's roles.
+        # brought to what this app ships: picture, target, app, visible, top level. Its roles are the site's (an administrator
+        # may add or remove roles); they are set when the icon is made and by patches/v1_0_1.
         icon = frappe.get_doc("Desktop Icon", NAME)
         wanted = {
             "icon_type": "Link", "link_type": "Workspace Sidebar", "link_to": NAME, "icon": ICON, "app": APP, "hidden": 0,
@@ -409,9 +413,6 @@ def sync_erp_desk() -> None:
             if (icon.get(key) or None) != (value or None) and (value or icon.get(key)):
                 icon.set(key, value)
                 changed = True
-        if {r.role for r in icon.get("roles", [])} != set(ROLES):
-            icon.set("roles", [{"role": r} for r in ROLES])
-            changed = True
         if changed:
             icon.flags.ignore_links = True
             icon.save(ignore_permissions=True)
