@@ -15,19 +15,19 @@ You do not have access to this app,এই অ্যাপে আপনার প
 There is no such app,এমন কোনো অ্যাপ নেই
 Could not load this app,এই অ্যাপ লোড করা যায়নি
 Open ZatGo Apps,ZatGo অ্যাপ খুলুন
-Duplicate record,সদৃশ রেকর্ড
-Possible duplicate,সম্ভাব্য সদৃশ
+Duplicate record,ডুপ্লিকেট রেকর্ড
+Possible duplicate,সম্ভাব্য ডুপ্লিকেট
 A matching {0} already exists.,একটি মিলে যাওয়া {0} ইতিমধ্যে আছে।
 A similar {0} may already exist. Please verify before saving.,একটি অনুরূপ {0} ইতিমধ্যে থাকতে পারে। সংরক্ষণের আগে অনুগ্রহ করে যাচাই করুন।
 A matching record that you cannot view ({0} match),একটি মিলে যাওয়া রেকর্ড যা আপনি দেখতে পারবেন না ({0}টি মিল)
 Open Existing,বিদ্যমানটি খুলুন
 Use Existing,বিদ্যমানটি ব্যবহার করুন
 Override (authorized),ওভাররাইড (অনুমোদিত)
-Override duplicate prevention,সদৃশ প্রতিরোধ ওভাররাইড করুন
+Override duplicate prevention,ডুপ্লিকেট প্রতিরোধ ওভাররাইড করুন
 Register override,ওভাররাইড নিবন্ধন করুন
 Override registered. You can save now.,ওভাররাইড নিবন্ধিত হয়েছে। এখন আপনি সংরক্ষণ করতে পারেন।
 Existing {0} found,বিদ্যমান {0} পাওয়া গেছে
-Existing {0} found — this looks like a duplicate,বিদ্যমান {0} পাওয়া গেছে — এটি সদৃশ বলে মনে হচ্ছে
+Existing {0} found — this looks like a duplicate,বিদ্যমান {0} পাওয়া গেছে — এটি ডুপ্লিকেট বলে মনে হচ্ছে
 Possible existing {0}. Please verify before saving.,সম্ভাব্য বিদ্যমান {0}। সংরক্ষণের আগে অনুগ্রহ করে যাচাই করুন।
 Similar {0} found,অনুরূপ {0} পাওয়া গেছে
 A similar {0} already exists ({1}). Save anyway?,একটি অনুরূপ {0} ইতিমধ্যে আছে ({1})। তবুও সংরক্ষণ করবেন?
