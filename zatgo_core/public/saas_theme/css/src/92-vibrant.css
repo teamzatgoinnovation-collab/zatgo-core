@@ -1,0 +1,212 @@
+/* ============================================
+   92. VIBRANT — brand blue with coloured accents
+   Loads after 91 (the neutral CRM look) and re-points its tokens: blue primary actions instead of near-black, blue-tinted
+   surfaces and borders, coloured tab / menu / sidebar active states, tinted table headers, accent-topped workspace tiles and a
+   brand gradient line on the page header. Components are untouched except where a rule below says so.
+   Brand blue is #2952E3 (00-tokens --primary; keep login.css --st-login-primary in step).
+   Accent hues (--zg-hue-bg / --zg-hue-fg) come from 88-accents and cycle by position in the list: a known limit, see docs/saas_theme.md.
+   ============================================ */
+
+/* --------------------------------------------
+   1. PALETTE (light)
+   -------------------------------------------- */
+:root:not([data-theme="dark"]),
+[data-theme="light"] {
+	--heading-color: #0F1B3D;
+	--text-dark: #0F1B3D;
+	--text-color: #3B4560;
+	--text-neutral: #3B4560;
+	--text-muted: #6B7592;
+	--text-light: #8B94AD;
+
+	--bg-color: #F6F8FD;               /* page canvas: white cards and panels lift off it */
+	--subtle-accent: #F1F5FF;
+	--subtle-fg: #EAF0FF;
+	--fg-hover-color: #EEF3FF;
+	--control-bg: #EEF2FB;
+	--control-bg-on-gray: #E6ECFA;
+	--awesomplete-hover-bg: #EEF3FF;
+	--sidebar-select-color: #E8EEFF;
+	--sidebar-hover-color: #EEF3FF;
+	--btn-default-bg: #EEF2FB;
+	--btn-default-hover-bg: #E2EAFF;
+	--btn-ghost-hover-bg: #EEF3FF;
+
+	--border-color: #E4E9F5;
+	--dark-border-color: #D5DDF0;
+	--table-border-color: #E4E9F5;
+	--divider-color: #E4E9F5;
+	--sidebar-border-color: #E4EAFB;
+	--btn-group-border-color: #D5DDF0;
+	--border-primary: #2952E3;
+
+	--shadow-sm: 0 1px 2px rgba(15, 27, 61, 0.06);
+	--shadow-base: 0 1px 3px rgba(15, 27, 61, 0.08), 0 0 1px rgba(15, 27, 61, 0.08);
+	--shadow-md: 0 6px 16px rgba(41, 82, 227, 0.10), 0 0 1px rgba(15, 27, 61, 0.10);
+	--shadow-lg: 0 10px 28px rgba(41, 82, 227, 0.14), 0 0 1px rgba(15, 27, 61, 0.10);
+
+	/* Fields: tinted fill, white + brand ring on focus (91 supplies the geometry) */
+	--zg-field-bg: #EEF2FB;
+	--zg-field-bg-sunken: #F6F8FD;
+	--zg-field-border-quiet: #D5DDF0;
+	--zg-field-selected: #E2EAFF;
+
+	/* Buttons: brand-blue primary, tinted neutral */
+	--zg-btn-primary-bg: #2952E3;
+	--zg-btn-primary-bg-hover: #1B41CC;
+	--zg-btn-primary-bg-active: #133095;
+	--zg-btn-primary-fg: #FFFFFF;
+	--zg-btn-primary-shadow: 0 1px 2px rgba(41, 82, 227, 0.35);
+	--zg-btn-primary-shadow-hover: 0 4px 10px rgba(41, 82, 227, 0.30);
+	--zg-btn-neutral-bg: #EEF2FB;
+	--zg-btn-neutral-bg-hover: #E2EAFF;
+	--zg-btn-neutral-bg-active: #D5DFFA;
+	--zg-btn-neutral-fg: #25305A;
+	--zg-btn-link-fg: #2952E3;
+
+	/* Selection controls and progress follow the primary action */
+	--checkbox-color: #2952E3;
+	--checkbox-focus-shadow: 0 0 0 2px rgba(41, 82, 227, 0.25);
+	--date-active-bg: #2952E3;
+	--date-active-text: #FFFFFF;
+	--progress-bar-bg: #2952E3;
+	--switch-bg: #C5D0EE;
+	--zg-focus-ring: #2952E3;
+
+	/* Sidebar: light blue-white surface, blue active pill */
+	--st-sidebar-bg: #F7F9FF;
+	--st-sidebar-border: #E4EAFB;
+	--st-item-hover: #EEF3FF;
+	--st-item-active-bg: #E4ECFF;
+	--st-item-active-text: #1B41CC;
+	--st-text-primary: #0F1B3D;
+	--st-text-secondary: #3B4560;
+	--st-text-muted: #6B7592;
+	--st-section-color: #8B94AD;
+
+	/* Tabs and menus */
+	--zg-tab-fg-active: #2952E3;
+	--zg-tab-fg-hover: #1B41CC;
+	--zg-tab-line-hover: #A9BBF5;
+	--zg-menu-border: #E4E9F5;
+	--zg-menu-bg-hover: #F3F6FF;
+	--zg-menu-bg-active: #E8EEFF;
+	--zg-menu-bg-press: #DCE5FF;
+	--zg-menu-fg-active: #1B41CC;
+
+	--highlight-color: #F1F5FF;
+	--highlight-shadow: 0 0 0 1px #C9D6F8;
+	--code-block-bg: #0F1B3D;
+	--code-block-text: #C5D0EE;
+
+	/* Coloured status surfaces used by alerts and toasts */
+	--alert-bg-info: #EAF0FF;
+	--alert-text-info: #1B41CC;
+}
+
+/* --------------------------------------------
+   2. PALETTE (dark): the same blue, brighter for a dark surface
+   -------------------------------------------- */
+[data-theme="dark"] {
+	--zg-btn-primary-bg: #3F66F0;
+	--zg-btn-primary-bg-hover: #5B7FF5;
+	--zg-btn-primary-bg-active: #2F52D6;
+	--zg-btn-primary-fg: #FFFFFF;
+	--zg-btn-link-fg: #8FA9FF;
+	--checkbox-color: #4C74F5;
+	--date-active-bg: #4C74F5;
+	--date-active-text: #FFFFFF;
+	--progress-bar-bg: #4C74F5;
+	--zg-tab-fg-active: #8FA9FF;
+	--zg-menu-bg-active: rgba(76, 116, 245, 0.18);
+	--zg-menu-fg-active: #B9C8FF;
+	--st-item-active-bg: rgba(76, 116, 245, 0.20);
+	--st-item-active-text: #B9C8FF;
+	--zg-focus-ring: #8FA9FF;
+	--zg-field-selected: rgba(76, 116, 245, 0.22);
+}
+
+/* --------------------------------------------
+   3. PAGE HEADER — brand gradient line on top, bolder title
+   -------------------------------------------- */
+.page-head {
+	border-top: 3px solid transparent;
+	border-image: linear-gradient(90deg, #2952E3 0%, #7C5CFF 55%, #14B8A6 100%) 1;
+}
+.page-head .page-title .title-text {
+	font-weight: 700;
+	color: var(--heading-color);
+}
+
+/* --------------------------------------------
+   4. SIDEBAR — blue active item with an accent bar; icons keep their hue
+   -------------------------------------------- */
+.body-sidebar .standard-sidebar-item.active-sidebar {
+	box-shadow: inset 3px 0 0 var(--primary);
+}
+[dir="rtl"] .body-sidebar .standard-sidebar-item.active-sidebar {
+	box-shadow: inset -3px 0 0 var(--primary);
+}
+[data-theme="dark"] .body-sidebar .standard-sidebar-item.active-sidebar {
+	box-shadow: inset 3px 0 0 #8FA9FF;
+}
+.body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-label {
+	color: var(--st-item-active-text);
+	font-weight: 600;
+}
+.body-sidebar .sidebar-item-container .standard-sidebar-item:not(.active-sidebar) .sidebar-item-icon :is(svg, .icon) {
+	color: var(--zg-hue-fg, var(--st-text-muted));
+	stroke: var(--zg-hue-fg, var(--st-text-muted));
+}
+.st-rail-top .st-rail-item:not(.active):not(:hover) .st-rail-icon :is(svg, .icon) {
+	color: var(--zg-hue-fg, #8B949E);
+	stroke: var(--zg-hue-fg, #8B949E);
+}
+
+/* --------------------------------------------
+   5. LISTS AND TABLES — tinted header, blue hover and selection
+   -------------------------------------------- */
+:root:not([data-theme="dark"]) .list-row-container .list-row-head,
+:root:not([data-theme="dark"]) .form-grid .grid-heading-row,
+:root:not([data-theme="dark"]) .datatable .dt-header .dt-cell--header,
+[data-theme="light"] .list-row-container .list-row-head,
+[data-theme="light"] .form-grid .grid-heading-row {
+	background: #EEF3FF;
+	color: #25305A;
+	font-weight: 600;
+}
+:root:not([data-theme="dark"]) .list-row-container .list-row:not(.list-row-head):hover {
+	background: #F3F6FF;
+}
+:root:not([data-theme="dark"]) .list-row-container .list-row.list-row--checked,
+:root:not([data-theme="dark"]) .list-row-container .list-row:has(.list-row-checkbox:checked) {
+	background: #E8EEFF;
+}
+
+/* --------------------------------------------
+   6. WORKSPACE AND DASHBOARD TILES — accent-coloured top edge and tinted head
+   -------------------------------------------- */
+.codex-editor__redactor > .ce-block .widget:is(.number-widget-box, .shortcut-widget-box) {
+	border-top: 3px solid var(--zg-hue-fg, var(--primary));
+	background-image: linear-gradient(180deg, var(--zg-hue-bg, #EAF0FF) 0, rgba(255, 255, 255, 0) 72px);
+}
+.codex-editor__redactor > .ce-block .widget.number-widget-box .number {
+	color: var(--zg-hue-fg, var(--primary));
+	font-weight: 700;
+}
+.widget:hover {
+	box-shadow: var(--shadow-md);
+}
+
+/* --------------------------------------------
+   7. TABS, DIALOGS, ALERTS
+   -------------------------------------------- */
+.form-tabs-list .form-tabs .nav-item .nav-link.active {
+	border-bottom-width: 2px;
+	color: var(--zg-tab-fg-active);
+	font-weight: 600;
+}
+:root:not([data-theme="dark"]) .modal .modal-header {
+	background: linear-gradient(180deg, #F1F5FF 0%, rgba(255, 255, 255, 0) 100%);
+	border-radius: var(--border-radius-2xl) var(--border-radius-2xl) 0 0;
+}

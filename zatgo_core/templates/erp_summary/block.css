@@ -5,6 +5,17 @@
 .zgs-cards.zgs-loading { opacity: .55; }
 .zgs-card { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--border-color, #e2e6e9); border-radius: 12px; background: var(--card-bg, #fff); text-decoration: none; color: inherit; }
 .zgs-card:hover { background: var(--fg-hover-color, #f3f3f3); }
+/* One accent per tile: coloured top edge, tinted head, coloured figure (the order is the shortcut order: invoices, orders) */
+.zgs-card { --zgs-c: #2952E3; --zgs-bg: #EAF0FF; border-top: 3px solid var(--zgs-c); background-image: linear-gradient(180deg, var(--zgs-bg) 0, rgba(255,255,255,0) 64px); }
+.zgs-card:nth-child(4n+2) { --zgs-c: #0B8C3E; --zgs-bg: #E7F8EE; }
+.zgs-card:nth-child(4n+3) { --zgs-c: #B76E00; --zgs-bg: #FFF4DD; }
+.zgs-card:nth-child(4n+4) { --zgs-c: #6D45E8; --zgs-bg: #F0EBFF; }
+.zgs-card .zgs-count { color: var(--zgs-c); font-weight: 700; }
+.zgs-products { --zgs-c: #2952E3; --zgs-bg: #EAF0FF; }
+.zgs-categories { --zgs-c: #0F8F86; --zgs-bg: #E3F6F4; }
+.zgs-top { border-top: 3px solid var(--zgs-c); background-image: linear-gradient(180deg, var(--zgs-bg) 0, rgba(255,255,255,0) 56px); }
+.zgs-top .zgs-top-title { color: var(--zgs-c); font-weight: 600; }
+[data-theme="dark"] .zgs-card, [data-theme="dark"] .zgs-top { background-image: none; }
 .zgs-name { font-size: 14px; font-weight: 600; }
 .zgs-count { font-size: 22px; font-weight: 600; line-height: 1.2; }
 .zgs-total { font-size: 13px; color: var(--text-muted, #687178); }
