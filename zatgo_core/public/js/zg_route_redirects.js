@@ -21,3 +21,10 @@
 	// (events/boot.py::_start_route); Frappe starts on the Apps screen otherwise.
 	if (boot.start_route) frappe.re_route[""] = boot.start_route;
 })();
+
+// A user who may use ZatGo ERP and nothing else (services/erp_only.py) has nothing to switch to: body.zg-erp-only
+// hides the workspace rail (css/src/92-vibrant.css).
+(function () {
+	const apply = () => document.body && document.body.classList.toggle("zg-erp-only", !!(frappe.boot && frappe.boot.zatgo_erp_only));
+	if (window.frappe && window.jQuery) jQuery(apply);
+})();

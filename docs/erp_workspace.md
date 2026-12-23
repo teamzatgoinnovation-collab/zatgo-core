@@ -60,7 +60,7 @@ links their own document rights allow. A user whose **Default Workspace** (User 
 the Apps screen, the sidebar and the workspace list show only it, and a bare `/desk` opens it. Give them any other working role
 and they get the normal Desk again; Administrator is never trimmed. This is navigation only: what they can open or change is
 decided by their document rights (the role grants rights on the ERP documents only), so a typed URL to another screen is refused
-by permissions, not hidden. A role change applies on the user's next page load. Menu search may still list other screens by name.
+by permissions, not hidden. The dark workspace rail (the strip of apps on the left) is hidden for them too: `zg_route_redirects.js` puts `zg-erp-only` on `<body>` from `frappe.boot.zatgo_erp_only`, and `92-vibrant.css` hides the rail. A role change applies on the user's next page load. Menu search may still list other screens by name.
 
 Release 1.0.1 (`patches/v1_0_1/restrict_zatgo_erp_to_role.py`) gave the role once to every enabled desk user who held an old
 role, so nobody lost the workspace; remove it where it is not wanted. Role changes on the workspace or icon in Desk are kept

@@ -7822,3 +7822,16 @@ body {
 	background: linear-gradient(180deg, #F1F5FF 0%, rgba(255, 255, 255, 0) 100%);
 	border-radius: var(--border-radius-2xl) var(--border-radius-2xl) 0 0;
 }
+
+/* --------------------------------------------
+   8. ZATGO-ONLY USERS — no workspace rail (services/erp_only.py sets body.zg-erp-only from the boot payload)
+   -------------------------------------------- */
+body.zg-erp-only,
+body.zg-erp-only.st-rail-expanded,
+body.zg-erp-only.st-dual-sidebar {
+	--st-rail-width: 0px !important;
+	--st-rail-width-expanded: 0px !important;
+}
+body.zg-erp-only .st-workspace-rail {
+	display: none !important;
+}
