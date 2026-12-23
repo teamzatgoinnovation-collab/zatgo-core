@@ -1,0 +1,40 @@
+Language,भाषा
+Changing language...,भाषा बदली जा रही है...
+Unable to change language. Please try again.,भाषा बदलने में असमर्थ। कृपया पुनः प्रयास करें।
+Authentication required,प्रमाणीकरण आवश्यक है
+Unsupported language: {0},असमर्थित भाषा: {0}
+Apps,ऐप्स
+General Settings,सामान्य सेटिंग्स
+Overview,अवलोकन
+Enabled,सक्षम
+Manage in ZatGo Apps,ZatGo ऐप्स में प्रबंधित करें
+Needs attention,ध्यान देने योग्य
+Nothing to show here for your role.,आपकी भूमिका के लिए यहाँ दिखाने को कुछ नहीं है।
+This app is switched off on this site,यह ऐप इस साइट पर बंद है
+You do not have access to this app,आपको इस ऐप तक पहुँच की अनुमति नहीं है
+There is no such app,ऐसा कोई ऐप नहीं है
+Could not load this app,यह ऐप लोड नहीं हो सका
+Open ZatGo Apps,ZatGo ऐप्स खोलें
+Duplicate record,डुप्लिकेट रिकॉर्ड
+Possible duplicate,संभावित डुप्लिकेट
+A matching {0} already exists.,मेल खाता {0} पहले से मौजूद है।
+A similar {0} may already exist. Please verify before saving.,एक समान {0} पहले से मौजूद हो सकता है। सहेजने से पहले कृपया जाँच लें।
+A matching record that you cannot view ({0} match),एक मेल खाता रिकॉर्ड जिसे आप नहीं देख सकते ({0} मेल)
+Open Existing,मौजूदा खोलें
+Use Existing,मौजूदा का उपयोग करें
+Override (authorized),ओवरराइड (अधिकृत)
+Override duplicate prevention,डुप्लिकेट रोकथाम को ओवरराइड करें
+Register override,ओवरराइड दर्ज करें
+Override registered. You can save now.,ओवरराइड दर्ज हो गया। अब आप सहेज सकते हैं।
+Existing {0} found,मौजूदा {0} मिला
+Existing {0} found — this looks like a duplicate,मौजूदा {0} मिला — यह डुप्लिकेट जैसा लगता है
+Possible existing {0}. Please verify before saving.,संभावित मौजूदा {0}। सहेजने से पहले कृपया जाँच लें।
+Similar {0} found,समान {0} मिला
+A similar {0} already exists ({1}). Save anyway?,एक समान {0} पहले से मौजूद है ({1})। फिर भी सहेजें?
+matched,मेल खाया
+A record with the same identifier was just created by another request. Please refresh and check before saving.,उसी पहचानकर्ता वाला रिकॉर्ड अभी किसी अन्य अनुरोध द्वारा बनाया गया है। कृपया रीफ़्रेश करें और सहेजने से पहले जाँच लें।
+Support Ticket,सहायता टिकट
+What happened?,क्या हुआ?
+Support ticket {0} created,सहायता टिकट {0} बनाया गया
+ERPNext Documentation,ERPNext दस्तावेज़ीकरण
+Please describe the problem in a subject line.,कृपया विषय पंक्ति में समस्या का वर्णन करें।

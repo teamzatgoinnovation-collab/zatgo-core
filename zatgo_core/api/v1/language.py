@@ -17,7 +17,8 @@ from frappe.translate import get_all_languages
 # deliberately scope to this fixed set rather than exposing every installed
 # language, but the *display names* below are always looked up from Frappe's own
 # Language doctype (get_all_languages), never hardcoded.
-SUPPORTED_LANGUAGE_CODES = ("en", "ar")
+# Each non-English code has a translations/<code>.csv with ZatGo's own strings; Frappe and ERPNext bring their own.
+SUPPORTED_LANGUAGE_CODES = ("en", "ar", "ur", "hi", "fr", "bn")
 
 
 @frappe.whitelist()

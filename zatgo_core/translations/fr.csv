@@ -1,0 +1,40 @@
+Language,Langue
+Changing language...,Changement de langue...
+Unable to change language. Please try again.,Impossible de changer la langue. Veuillez réessayer.
+Authentication required,Authentification requise
+Unsupported language: {0},Langue non prise en charge : {0}
+Apps,Applications
+General Settings,Paramètres généraux
+Overview,Aperçu
+Enabled,Activé
+Manage in ZatGo Apps,Gérer dans les applications ZatGo
+Needs attention,Nécessite votre attention
+Nothing to show here for your role.,Rien à afficher ici pour votre rôle.
+This app is switched off on this site,Cette application est désactivée sur ce site
+You do not have access to this app,Vous n'avez pas accès à cette application
+There is no such app,Cette application n'existe pas
+Could not load this app,Impossible de charger cette application
+Open ZatGo Apps,Ouvrir les applications ZatGo
+Duplicate record,Enregistrement en double
+Possible duplicate,Doublon possible
+A matching {0} already exists.,Un(e) {0} correspondant(e) existe déjà.
+A similar {0} may already exist. Please verify before saving.,Un(e) {0} similaire existe peut-être déjà. Veuillez vérifier avant d'enregistrer.
+A matching record that you cannot view ({0} match),Un enregistrement correspondant que vous ne pouvez pas consulter ({0} correspondance)
+Open Existing,Ouvrir l'existant
+Use Existing,Utiliser l'existant
+Override (authorized),Passer outre (autorisé)
+Override duplicate prevention,Passer outre la prévention des doublons
+Register override,Enregistrer la dérogation
+Override registered. You can save now.,Dérogation enregistrée. Vous pouvez maintenant enregistrer.
+Existing {0} found,{0} existant trouvé
+Existing {0} found — this looks like a duplicate,{0} existant trouvé : cela ressemble à un doublon
+Possible existing {0}. Please verify before saving.,{0} existant possible. Veuillez vérifier avant d'enregistrer.
+Similar {0} found,{0} similaire trouvé
+A similar {0} already exists ({1}). Save anyway?,Un(e) {0} similaire existe déjà ({1}). Enregistrer quand même ?
+matched,correspondant
+A record with the same identifier was just created by another request. Please refresh and check before saving.,Un enregistrement avec le même identifiant vient d'être créé par une autre requête. Veuillez actualiser et vérifier avant d'enregistrer.
+Support Ticket,Ticket d'assistance
+What happened?,Que s'est-il passé ?
+Support ticket {0} created,Ticket d'assistance {0} créé
+ERPNext Documentation,Documentation ERPNext
+Please describe the problem in a subject line.,Veuillez décrire le problème dans la ligne d'objet.

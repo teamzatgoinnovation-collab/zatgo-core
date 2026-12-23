@@ -1,0 +1,40 @@
+Language,ভাষা
+Changing language...,ভাষা পরিবর্তন করা হচ্ছে...
+Unable to change language. Please try again.,ভাষা পরিবর্তন করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।
+Authentication required,প্রমাণীকরণ প্রয়োজন
+Unsupported language: {0},অসমর্থিত ভাষা: {0}
+Apps,অ্যাপ
+General Settings,সাধারণ সেটিংস
+Overview,সংক্ষিপ্ত বিবরণ
+Enabled,সক্রিয়
+Manage in ZatGo Apps,ZatGo অ্যাপে পরিচালনা করুন
+Needs attention,মনোযোগ প্রয়োজন
+Nothing to show here for your role.,আপনার ভূমিকার জন্য এখানে দেখানোর কিছু নেই।
+This app is switched off on this site,এই সাইটে এই অ্যাপটি বন্ধ আছে
+You do not have access to this app,এই অ্যাপে আপনার প্রবেশাধিকার নেই
+There is no such app,এমন কোনো অ্যাপ নেই
+Could not load this app,এই অ্যাপ লোড করা যায়নি
+Open ZatGo Apps,ZatGo অ্যাপ খুলুন
+Duplicate record,সদৃশ রেকর্ড
+Possible duplicate,সম্ভাব্য সদৃশ
+A matching {0} already exists.,একটি মিলে যাওয়া {0} ইতিমধ্যে আছে।
+A similar {0} may already exist. Please verify before saving.,একটি অনুরূপ {0} ইতিমধ্যে থাকতে পারে। সংরক্ষণের আগে অনুগ্রহ করে যাচাই করুন।
+A matching record that you cannot view ({0} match),একটি মিলে যাওয়া রেকর্ড যা আপনি দেখতে পারবেন না ({0}টি মিল)
+Open Existing,বিদ্যমানটি খুলুন
+Use Existing,বিদ্যমানটি ব্যবহার করুন
+Override (authorized),ওভাররাইড (অনুমোদিত)
+Override duplicate prevention,সদৃশ প্রতিরোধ ওভাররাইড করুন
+Register override,ওভাররাইড নিবন্ধন করুন
+Override registered. You can save now.,ওভাররাইড নিবন্ধিত হয়েছে। এখন আপনি সংরক্ষণ করতে পারেন।
+Existing {0} found,বিদ্যমান {0} পাওয়া গেছে
+Existing {0} found — this looks like a duplicate,বিদ্যমান {0} পাওয়া গেছে — এটি সদৃশ বলে মনে হচ্ছে
+Possible existing {0}. Please verify before saving.,সম্ভাব্য বিদ্যমান {0}। সংরক্ষণের আগে অনুগ্রহ করে যাচাই করুন।
+Similar {0} found,অনুরূপ {0} পাওয়া গেছে
+A similar {0} already exists ({1}). Save anyway?,একটি অনুরূপ {0} ইতিমধ্যে আছে ({1})। তবুও সংরক্ষণ করবেন?
+matched,মিলেছে
+A record with the same identifier was just created by another request. Please refresh and check before saving.,একই শনাক্তকারীসহ একটি রেকর্ড এইমাত্র অন্য একটি অনুরোধ তৈরি করেছে। অনুগ্রহ করে রিফ্রেশ করুন এবং সংরক্ষণের আগে যাচাই করুন।
+Support Ticket,সাপোর্ট টিকেট
+What happened?,কী হয়েছিল?
+Support ticket {0} created,সাপোর্ট টিকেট {0} তৈরি হয়েছে
+ERPNext Documentation,ERPNext ডকুমেন্টেশন
+Please describe the problem in a subject line.,অনুগ্রহ করে বিষয় লাইনে সমস্যাটি বর্ণনা করুন।

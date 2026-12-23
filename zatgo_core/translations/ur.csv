@@ -1,0 +1,40 @@
+Language,زبان
+Changing language...,زبان تبدیل کی جا رہی ہے...
+Unable to change language. Please try again.,زبان تبدیل نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔
+Authentication required,تصدیق درکار ہے
+Unsupported language: {0},غیر تعاون یافتہ زبان: {0}
+Apps,ایپس
+General Settings,عمومی ترتیبات
+Overview,جائزہ
+Enabled,فعال
+Manage in ZatGo Apps,ZatGo ایپس میں منظم کریں
+Needs attention,توجہ درکار ہے
+Nothing to show here for your role.,آپ کے کردار کے لیے یہاں دکھانے کو کچھ نہیں ہے۔
+This app is switched off on this site,یہ ایپ اس سائٹ پر بند ہے
+You do not have access to this app,آپ کو اس ایپ تک رسائی حاصل نہیں ہے
+There is no such app,ایسی کوئی ایپ موجود نہیں ہے
+Could not load this app,یہ ایپ لوڈ نہیں ہو سکی
+Open ZatGo Apps,ZatGo ایپس کھولیں
+Duplicate record,مکرر ریکارڈ
+Possible duplicate,ممکنہ مکرر
+A matching {0} already exists.,ملتا جلتا {0} پہلے سے موجود ہے۔
+A similar {0} may already exist. Please verify before saving.,ممکن ہے ملتا جلتا {0} پہلے سے موجود ہو۔ محفوظ کرنے سے پہلے براہ کرم تصدیق کر لیں۔
+A matching record that you cannot view ({0} match),ایک ملتا جلتا ریکارڈ جسے آپ نہیں دیکھ سکتے ({0} مماثلت)
+Open Existing,موجودہ کھولیں
+Use Existing,موجودہ استعمال کریں
+Override (authorized),اوور رائیڈ (مجاز)
+Override duplicate prevention,مکرر ریکارڈ کی روک تھام کو اوور رائیڈ کریں
+Register override,اوور رائیڈ درج کریں
+Override registered. You can save now.,اوور رائیڈ درج ہو گیا۔ اب آپ محفوظ کر سکتے ہیں۔
+Existing {0} found,موجودہ {0} مل گیا
+Existing {0} found — this looks like a duplicate,موجودہ {0} مل گیا — یہ مکرر معلوم ہوتا ہے
+Possible existing {0}. Please verify before saving.,ممکنہ موجودہ {0}۔ محفوظ کرنے سے پہلے براہ کرم تصدیق کر لیں۔
+Similar {0} found,ملتا جلتا {0} مل گیا
+A similar {0} already exists ({1}). Save anyway?,ملتا جلتا {0} پہلے سے موجود ہے ({1})۔ پھر بھی محفوظ کریں؟
+matched,مماثل
+A record with the same identifier was just created by another request. Please refresh and check before saving.,اسی شناخت کے ساتھ ایک ریکارڈ ابھی کسی دوسری درخواست نے بنایا ہے۔ براہ کرم ریفریش کریں اور محفوظ کرنے سے پہلے تصدیق کر لیں۔
+Support Ticket,سپورٹ ٹکٹ
+What happened?,کیا ہوا؟
+Support ticket {0} created,سپورٹ ٹکٹ {0} بن گیا
+ERPNext Documentation,ERPNext دستاویزات
+Please describe the problem in a subject line.,براہ کرم موضوع کی لائن میں مسئلہ بیان کریں۔

@@ -134,8 +134,10 @@ class TestUiApps(IntegrationTestCase):
         try:
             self.assertEqual(set_language("ar"), {"language": "ar"})
             self.assertEqual(frappe.db.get_value("User", "Administrator", "language"), "ar")
+            for code in ("ur", "hi", "fr", "bn"):
+                self.assertEqual(set_language(code), {"language": code})
             with self.assertRaises(frappe.ValidationError):
-                set_language("fr")
+                set_language("de")  # not one of the supported languages
             frappe.set_user("Guest")
             with self.assertRaises(frappe.PermissionError):
                 set_language("en")
