@@ -1,5 +1,9 @@
 # Help menu and Support Ticket
 
+Help is in two places: a **"?" button at the right end of every page header** (this Desk has no top navbar; the page header
+is the top bar), and the user menu (bottom of the sidebar, SaaS theme). Both list the same items; the button works with the
+theme on or off (`public/js/zg_support_ticket.js`, `mount_help_button`).
+
 The Desk user menu (bottom of the sidebar) has a **Help** section. It lists *Navbar Settings -> Help Dropdown*, so what an
 administrator edits there shows up in the menu on every site, with the SaaS theme on or off.
 
