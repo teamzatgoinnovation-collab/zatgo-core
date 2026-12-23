@@ -459,6 +459,11 @@
 .list-row-container .list-row-col.text-right {
 	font-variant-numeric: tabular-nums;                        /* numeric fields carry .text-right (list_view.js) */
 }
+/* Document IDs (ACC-SINV-2026-03529, 19 characters) fill a default 150px column; Frappe's 0.02em tracking pushed the last
+   characters into the ellipsis. Data cells carry no tracking (the header keeps its own, above). */
+.list-row-container .list-row:not(.list-row-head) .list-row-col {
+	letter-spacing: 0;
+}
 
 /* Header. It carries .text-muted (colour !important), so the label colour is set through --text-muted. */
 .list-row-container .list-row-head {

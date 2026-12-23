@@ -33,3 +33,8 @@ Similar {0} found,تم العثور على {0} مشابه
 A similar {0} already exists ({1}). Save anyway?,يوجد {0} مشابه بالفعل ({1}). هل تريد الحفظ على أي حال؟
 matched,المطابق
 A record with the same identifier was just created by another request. Please refresh and check before saving.,تم إنشاء سجل بنفس المعرّف للتو بواسطة طلب آخر. يرجى التحديث والتحقق قبل الحفظ.
+Support Ticket,تذكرة دعم
+What happened?,ماذا حدث؟
+Support ticket {0} created,تم إنشاء تذكرة الدعم {0}
+ERPNext Documentation,دليل ERPNext
+Please describe the problem in a subject line.,يرجى وصف المشكلة في سطر الموضوع.
