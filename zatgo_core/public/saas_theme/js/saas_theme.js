@@ -321,7 +321,7 @@ saas_theme.sidebar = {
 		};
 		$(document).on("click.zg_switcher keydown.zg_switcher", ".body-sidebar .sidebar-header", function (e) {
 			if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
-			if ($("body").hasClass("zg-erp-only") || !me.$rail) return;
+			if ($("body").hasClass("zg-erp-only") || $("body").hasClass("zg-in-erp") || !me.$rail) return;
 			e.preventDefault();
 			e.stopPropagation();
 			if ($(".zg-app-switcher").length) return close();
@@ -369,6 +369,8 @@ saas_theme.sidebar = {
 
 	update_rail_active() {
 		const current = (frappe.app.sidebar.sidebar_title || "").toLowerCase();
+		// Inside ZatGo ERP the sidebar is that application's own: no switcher to other apps (Home leads back to them).
+		$("body").toggleClass("zg-in-erp", current === "zatgo erp");
 
 		$(".st-rail-item").removeClass("active");
 		$(".st-rail-item").each(function () {

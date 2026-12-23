@@ -99,10 +99,10 @@
 /* --------------------------------------------
    5. ONE SIDEBAR — the panel header is the app switcher (js/saas_theme.js setup_app_switcher); the dark strip is hidden (92)
    -------------------------------------------- */
-body.zg-single-sidebar:not(.zg-erp-only) .body-sidebar .sidebar-header {
+body.zg-single-sidebar:not(.zg-erp-only):not(.zg-in-erp) .body-sidebar .sidebar-header {
 	cursor: pointer;
 }
-body.zg-single-sidebar:not(.zg-erp-only) .body-sidebar .sidebar-header::after {
+body.zg-single-sidebar:not(.zg-erp-only):not(.zg-in-erp) .body-sidebar .sidebar-header::after {
 	content: "";
 	margin-inline-start: auto;
 	width: 7px;
