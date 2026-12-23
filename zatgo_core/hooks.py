@@ -42,6 +42,22 @@ before_request = [
 ]
 page_renderer = ["zatgo_core.services.ui_apps.ThemedLoginPage"]
 
+# Desk Help menu (Navbar Settings > Help Dropdown, synced on migrate next to Frappe's own About / Keyboard Shortcuts).
+standard_help_items = [
+    {
+        "item_label": "ERPNext Documentation",
+        "item_type": "Route",
+        "route": "https://docs.erpnext.com/docs/user/manual/en/introduction",
+        "is_standard": 1,
+    },
+    {
+        "item_label": "Support Ticket",
+        "item_type": "Action",
+        "action": "zatgo_core.support.open_ticket_dialog()",
+        "is_standard": 1,
+    },
+]
+
 # Payment Type (Cash/Credit) UX hint -- purely visual, see the files themselves.
 doctype_js = {
     "Sales Invoice": ["public/js/sales_invoice.js", "public/js/default_source_warehouse.js"],

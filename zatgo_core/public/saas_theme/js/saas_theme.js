@@ -467,18 +467,40 @@ saas_theme.sidebar = {
 			? `v${frappe.boot.versions.frappe}`
 			: "";
 
+		// Help: Navbar Settings > Help Dropdown (Frappe's About / Keyboard Shortcuts, ERPNext Documentation,
+		// Support Ticket ... -- hooks.py standard_help_items), so what an admin edits there shows up here too.
+		this._help_items = (frappe.boot.navbar_settings?.help_dropdown || []).filter(
+			(h) =>
+				!h.hidden &&
+				h.item_type !== "Separator" &&
+				(!h.condition || frappe.utils.eval(h.condition))
+		);
+		const help_menu_items = this._help_items.map((h, i) => {
+			const is_route = h.item_type === "Route" && h.route;
+			return {
+				label: __(h.item_label),
+				icon: "help",
+				href: is_route ? h.route : "",
+				external: is_route && /^https?:\/\//.test(h.route),
+				action: is_route ? "" : `help:${i}`,
+			};
+		});
+
 		const menu_items = [
-			{ label: __("Integrations"), icon: "folder", href: "/app/installed-applications" },
-			{ label: __("History"), icon: "clock", href: "/app/activity-log" },
-			{ highlight: true, label: __("Update App"), action: "update" },
-			{ divider: true },
-			{ label: __("Logout"), icon: "logout", action: "logout" },
+			{ label: __("Integrations"), icon: "folder", href: "/desk/installed-applications" },
+			{ label: __("History"), icon: "clock", href: "/desk/activity-log" },
 		];
+		if (help_menu_items.length) {
+			menu_items.push({ divider: true }, { heading: true, label: __("Help") }, ...help_menu_items);
+		}
+		menu_items.push({ divider: true }, { label: __("Logout"), icon: "logout", action: "logout" });
 
 		let items_html = "";
 		menu_items.forEach((item) => {
 			if (item.divider) {
 				items_html += '<div class="saas-user-menu-divider" role="separator"></div>';
+			} else if (item.heading) {
+				items_html += `<div class="saas-user-menu-heading" role="presentation">${frappe.utils.escape_html(item.label)}</div>`;
 			} else if (item.highlight) {
 				items_html += `
 					<a class="saas-user-menu-item highlight" role="menuitem" tabindex="-1"
@@ -490,10 +512,11 @@ saas_theme.sidebar = {
 			} else {
 				items_html += `
 					<a class="saas-user-menu-item" role="menuitem" tabindex="-1"
-						${item.href ? `href="${item.href}"` : ""}
+						${item.href ? `href="${frappe.utils.escape_html(item.href)}"` : ""}
+						${item.external ? 'target="_blank" rel="noopener noreferrer"' : ""}
 						data-action="${item.action || ""}">
 						${item.icon ? `<span class="saas-menu-icon">${frappe.utils.icon(item.icon, "sm")}</span>` : ""}
-						<span>${item.label}</span>
+						<span>${frappe.utils.escape_html(item.label)}</span>
 					</a>`;
 			}
 		});
@@ -575,9 +598,11 @@ saas_theme.sidebar = {
 			case "logout":
 				frappe.app.logout();
 				break;
-			case "update":
-				frappe.msgprint(__("App is up to date."));
-				break;
+			default:
+				if (action.startsWith("help:")) {
+					const item = (this._help_items || [])[Number(action.slice(5))];
+					if (item?.action) frappe.utils.eval(item.action);
+				}
 		}
 	},
 };

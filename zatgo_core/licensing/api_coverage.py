@@ -39,6 +39,7 @@ NOT_LICENSED: dict[str, str] = {
     "zatgo_core.api.v1.integrations.": "integration settings (platform administration)",
     "zatgo_core.api.v1.devices.": "a user's own push tokens",
     "zatgo_core.api.v1.language.": "the user's language",
+    "zatgo_core.api.v1.support.": "a user's own help request (Help menu); the Issue it creates still passes the document gate",
     "zatgo_core.api.v1.documentation.meta.": "API documentation (no data)",
     "zatgo_core.api.v1.erp_summary.": "Desk summary of the user's own permitted data (reads only)",
     "zatgo_core.api.v1.sync.batch.": "client batch sync: every document it writes passes the document gate",

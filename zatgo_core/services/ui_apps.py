@@ -40,6 +40,7 @@ SUBSCRIPTION_BANNER_JS = "js/zg_subscription_banner.js"  # trial countdown / rea
 ROUTE_REDIRECTS_JS = "js/zg_route_redirects.js"  # always on: old Desk routes of the apps -> their ZatGo > Apps page
 MOBILE_FORMS_CSS = "css/zg_mobile_forms.css"  # always on: child tables as labelled cards on phones
 MOBILE_FORMS_JS = "js/zg_mobile_forms.js"
+SUPPORT_TICKET_JS = "js/zg_support_ticket.js"  # always on: Help menu > Support Ticket dialog
 
 LOGIN_TEMPLATE = "templates/saas_theme/login.html"
 
@@ -81,6 +82,7 @@ def desk_includes() -> tuple[list[str], list[str]]:
     js.append(asset_url(SIDEBAR_TABS_JS))
     css.append(asset_url(MOBILE_FORMS_CSS))
     js.append(asset_url(MOBILE_FORMS_JS))
+    js.append(asset_url(SUPPORT_TICKET_JS))
     from zatgo_core.services import subscription_gate
 
     if subscription_gate.raw_state():  # only a site the platform manages; every other site loads nothing new

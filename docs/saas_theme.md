@@ -13,6 +13,9 @@ zatgo_core/public/saas_theme/
 └── js/saas_theme.js       ← workspace rail, user menu, attachment cards, mobile nav drawer
 ```
 
+The user menu's **Help** section is built from Navbar Settings -> Help Dropdown (About, Keyboard Shortcuts, ERPNext
+Documentation, Support Ticket ...): see `docs/support_ticket.md`.
+
 The served file is one content-hashed URL, and the bench has no asset pipeline for it, so the partials are concatenated by a small script and the result is committed.
 
 ```bash

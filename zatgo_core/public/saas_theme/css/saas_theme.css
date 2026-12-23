@@ -1998,6 +1998,15 @@ body.st-dual-sidebar .body-sidebar-container:not(.expanded) .dropdown-notificati
 	margin: 6px 0;
 }
 
+.saas-user-menu-heading {
+	padding: 6px 8px 2px;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--st-text-muted);
+}
+
 .saas-user-menu-items {
 	display: flex;
 	flex-direction: column;

@@ -272,7 +272,7 @@ def sync_visibility() -> None:
             frappe.db.set_value("Workspace", spec.name, "is_hidden", 0 if visible else 1, update_modified=False)
         app_sidebar.sync_module_sidebar(app_dict(spec), visible)
         _ensure_icon(spec)
-    # The ZatGo ERP sidebar lists the visible module workspaces (its "Modules" section).
+    # Re-sync the ZatGo ERP sidebar (it no longer lists module workspaces; the sync keeps it in step with its Workspace).
     from zatgo_core.services import erp_workspace
 
     if frappe.db.exists("Workspace", erp_workspace.NAME):
