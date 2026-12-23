@@ -142,6 +142,8 @@ saas_theme.sidebar = {
 		});
 
 		this.setup_rail_search();
+		this.setup_app_switcher();
+		$("body").addClass("zg-single-sidebar");
 		this.setup_rail_toggle();
 		this.setup_rail_resizer();
 
@@ -305,6 +307,58 @@ saas_theme.sidebar = {
 
 		const letter = ws.label.charAt(0).toUpperCase();
 		return `<span class="st-rail-initials">${letter}</span>`;
+	},
+
+	// One sidebar: the dark app strip stays in the DOM (it feeds this list) but is hidden by CSS; the panel header opens
+	// a searchable list of the same workspaces instead.
+	setup_app_switcher() {
+		if (this._switcher_bound) return;
+		this._switcher_bound = true;
+		const me = this;
+		const close = () => {
+			$(".zg-app-switcher").remove();
+			$(".body-sidebar .sidebar-header").attr("aria-expanded", "false");
+		};
+		$(document).on("click.zg_switcher keydown.zg_switcher", ".body-sidebar .sidebar-header", function (e) {
+			if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+			if ($("body").hasClass("zg-erp-only") || !me.$rail) return;
+			e.preventDefault();
+			e.stopPropagation();
+			if ($(".zg-app-switcher").length) return close();
+			const $header = $(this).attr("aria-expanded", "true");
+			const $menu = $(`<div class="zg-app-switcher" role="menu">
+				<input type="text" class="zg-app-switcher-search" placeholder="${__("Search apps")}" aria-label="${__("Search apps")}" spellcheck="false">
+				<div class="zg-app-switcher-list"></div></div>`);
+			const $list = $menu.find(".zg-app-switcher-list");
+			me.$rail.find(".st-rail-item").each(function () {
+				const label = $(this).data("workspace");
+				const $row = $('<div class="zg-app-switcher-item" role="menuitem" tabindex="0"></div>')
+					.attr("data-label", String(label).toLowerCase())
+					.append($('<span class="zg-app-switcher-icon"></span>').append($(this).find(".st-rail-icon").children().clone()))
+					.append($("<span></span>").text(label))
+					.toggleClass("active", $(this).hasClass("active"));
+				bind_activation($row, () => {
+					close();
+					me.switch_workspace(label);
+				});
+				$list.append($row);
+			});
+			$menu.find("input").on("input", function () {
+				const q = $(this).val().toLowerCase().trim();
+				$list.children().each(function () {
+					$(this).toggle(!q || String($(this).data("label")).includes(q));
+				});
+			}).on("keydown", (ev) => {
+				if (ev.key === "Enter") $list.children(":visible").first().trigger("click");
+			});
+			const r = $header[0].getBoundingClientRect();
+			$menu.css({ top: r.bottom + 6, left: r.left, width: Math.max(r.width, 230) }).appendTo("body");
+			$menu.find("input").trigger("focus");
+		});
+		$(document).on("click.zg_switcher_out", (e) => {
+			if (!$(e.target).closest(".zg-app-switcher, .sidebar-header").length) close();
+		});
+		$(document).on("keydown.zg_switcher_esc", (e) => e.key === "Escape" && close());
 	},
 
 	switch_workspace(workspace_name) {

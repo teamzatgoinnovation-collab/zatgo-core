@@ -95,3 +95,83 @@
 .body-sidebar-container:not(.expanded) .body-sidebar .saas-footer-settings {
 	display: none;
 }
+
+/* --------------------------------------------
+   5. ONE SIDEBAR — the panel header is the app switcher (js/saas_theme.js setup_app_switcher); the dark strip is hidden (92)
+   -------------------------------------------- */
+body.zg-single-sidebar:not(.zg-erp-only) .body-sidebar .sidebar-header {
+	cursor: pointer;
+}
+body.zg-single-sidebar:not(.zg-erp-only) .body-sidebar .sidebar-header::after {
+	content: "";
+	margin-inline-start: auto;
+	width: 7px;
+	height: 7px;
+	border-inline-end: 2px solid var(--st-text-muted);
+	border-bottom: 2px solid var(--st-text-muted);
+	transform: rotate(45deg);
+	transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.body-sidebar .sidebar-header[aria-expanded="true"]::after {
+	transform: rotate(225deg);
+}
+.zg-app-switcher {
+	position: fixed;
+	z-index: 1060;
+	max-height: min(70vh, 460px);
+	display: flex;
+	flex-direction: column;
+	background: var(--card-bg, #fff);
+	border: 1px solid var(--border-color);
+	border-radius: 12px;
+	box-shadow: 0 10px 30px rgba(15, 27, 61, 0.18);
+	padding: 8px;
+	animation: zg-switcher-in 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.zg-app-switcher-search {
+	border: 1px solid var(--border-color);
+	border-radius: 8px;
+	padding: 7px 10px;
+	margin-bottom: 6px;
+	background: var(--control-bg, transparent);
+	color: var(--text-color);
+	outline: none;
+}
+.zg-app-switcher-search:focus {
+	border-color: var(--primary);
+}
+.zg-app-switcher-list {
+	overflow-y: auto;
+}
+.zg-app-switcher-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 7px 10px;
+	border-radius: 10px;
+	cursor: pointer;
+	color: var(--text-color);
+	transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.zg-app-switcher-item:hover,
+.zg-app-switcher-item:focus-visible {
+	background: var(--st-item-hover);
+	outline: none;
+}
+.zg-app-switcher-item.active {
+	background: var(--st-item-active-bg, var(--bg-light-gray));
+	font-weight: 600;
+}
+.zg-app-switcher-icon {
+	display: inline-flex;
+	width: 20px;
+	height: 20px;
+}
+.zg-app-switcher-icon svg {
+	width: 18px;
+	height: 18px;
+}
+@keyframes zg-switcher-in {
+	from { opacity: 0; transform: translateY(-4px); }
+	to { opacity: 1; transform: none; }
+}

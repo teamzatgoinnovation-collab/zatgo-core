@@ -216,10 +216,14 @@
    -------------------------------------------- */
 body.zg-erp-only,
 body.zg-erp-only.st-rail-expanded,
-body.zg-erp-only.st-dual-sidebar {
+body.zg-erp-only.st-dual-sidebar,
+body.zg-single-sidebar,
+body.zg-single-sidebar.st-rail-expanded,
+body.zg-single-sidebar.st-dual-sidebar {
 	--st-rail-width: 0px !important;
 	--st-rail-width-expanded: 0px !important;
 }
-body.zg-erp-only .st-workspace-rail {
+body.zg-erp-only .st-workspace-rail,
+body.zg-single-sidebar .st-workspace-rail {
 	display: none !important;
 }
