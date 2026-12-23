@@ -194,7 +194,7 @@
 	--sidebar-active-color: #E8F0FE;
 	--sidebar-border-color: #E3E8EE;
 	--divider-color: #E3E8EE;
-	--sidebar-width: 240px;
+	--sidebar-width: 250px;
 	--surface-menu-bar: #FFFFFF;
 
 	--surface-gray-1: #F6F9FC;
@@ -389,7 +389,7 @@ body {
 
 :root {
 	--st-sidebar-bg: #FFFFFF;
-	--st-sidebar-width: 240px;
+	--st-sidebar-width: 250px;
 	--st-sidebar-border: #E3E8EE;
 	--st-item-hover: #F4F6F8;
 	--st-item-active-bg: #2952E3;
@@ -1178,7 +1178,7 @@ a:hover {
 }
 
 .body-sidebar-container .body-sidebar-placeholder {
-	width: 50px;
+	width: 64px;
 }
 
 .body-sidebar-container.expanded .body-sidebar-placeholder {
@@ -1190,7 +1190,7 @@ a:hover {
 	border-right: 1px solid var(--st-sidebar-border);
 	padding: 14px 12px 14px 12px;
 	gap: 4px;
-	width: 50px;
+	width: 64px;
 	transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -1654,16 +1654,16 @@ a:hover {
 
 /* When sidebar is collapsed (not in dual mode), position after the rail */
 .body-sidebar-container:not(.expanded) .dropdown-notifications .notifications-list {
-	left: 56px;
+	left: 64px;
 }
 
 /* In dual sidebar mode, position after the rail + sidebar */
 body.st-dual-sidebar .dropdown-notifications .notifications-list {
-	left: calc(var(--st-rail-width) + 240px);
+	left: calc(var(--st-rail-width) + 250px);
 }
 
 body.st-dual-sidebar .body-sidebar-container:not(.expanded) .dropdown-notifications .notifications-list {
-	left: calc(var(--st-rail-width) + 50px);
+	left: calc(var(--st-rail-width) + 64px);
 }
 
 .hover {
@@ -1751,14 +1751,14 @@ body.st-dual-sidebar .body-sidebar-container:not(.expanded) .dropdown-notificati
    ============================================ */
 
 .body-sidebar-container:not(.expanded) .body-sidebar {
-	width: 56px;
-	padding: 14px 6px;
+	width: 64px;
+	padding: 14px 10px;
 	align-items: center;
 	overflow: hidden;
 }
 
 .body-sidebar-container:not(.expanded) .body-sidebar-placeholder {
-	width: 56px;
+	width: 64px;
 }
 
 /* Hide all text and controls */
@@ -2100,7 +2100,7 @@ body.st-dual-sidebar .main-section {
 
 /* ===== Rail width — collapsed (icons) vs expanded (icons + labels) ===== */
 :root {
-	--st-rail-width: 60px;
+	--st-rail-width: 64px;
 	--st-rail-width-expanded: 184px;
 }
 
@@ -2516,7 +2516,7 @@ body.st-dual-sidebar .body-sidebar-container {
 
 /* When expanded, standard width */
 body.st-dual-sidebar .body-sidebar-container.expanded .body-sidebar {
-	width: 240px;
+	width: var(--st-sidebar-width);
 	position: relative;
 }
 
@@ -2553,7 +2553,7 @@ body.st-dual-sidebar .overlay {
 
 /* ===== Onboarding panel — shift right for workspace rail ===== */
 body.st-dual-sidebar .onb-panel {
-	left: calc(var(--st-rail-width) + 236px);
+	left: calc(var(--st-rail-width) + 246px);
 }
 
 /* ============================================
@@ -6454,7 +6454,7 @@ a.badge:focus-visible {
 
 	/* Geometry */
 	--zg-drawer-width: min(300px, calc(100vw - 56px));   /* always leaves a 56px strip of scrim to tap */
-	--zg-rail-compact-width: 60px;                       /* icon-only rail width (50-shell-rail-desk :root) */
+	--zg-rail-compact-width: 64px;                       /* icon-only rail width (50-shell-rail-desk :root) */
 	--zg-panel-offset: 0px;                              /* where Frappe's off-canvas sidebar panel starts (clear of the rail) */
 	--zg-drawer-dir: 1;                                  /* 1 = LTR, -1 = RTL; flips every slide-in */
 	--zg-nav-target: 40px;                               /* minimum touch target for shell controls */
@@ -7834,4 +7834,101 @@ body.zg-erp-only.st-dual-sidebar {
 }
 body.zg-erp-only .st-workspace-rail {
 	display: none !important;
+}
+/* ============================================
+   93. SIDEBAR SPEC — dual sidebar: rail + panel
+   Widths (250px panel / 64px collapsed) live in the tokens (00, 01, 40, 50). This partial adds what the spec asks on top:
+   rounded items, subtle shadows, one 200ms transition for every sidebar movement, a settings button in the footer.
+   ============================================ */
+
+/* --------------------------------------------
+   1. ROUNDED CORNERS
+   -------------------------------------------- */
+.body-sidebar .standard-sidebar-item,
+.body-sidebar .standard-sidebar-item .item-anchor,
+.body-sidebar .sidebar-header {
+	border-radius: 10px;
+}
+.st-workspace-rail .st-rail-item {
+	border-radius: 10px;
+}
+
+/* --------------------------------------------
+   2. SUBTLE SHADOWS — panel and rail lift off the page; the active item sits slightly above its neighbours
+   -------------------------------------------- */
+.body-sidebar {
+	box-shadow: 2px 0 14px rgba(15, 27, 61, 0.05);
+}
+.st-workspace-rail {
+	box-shadow: 2px 0 12px rgba(0, 0, 0, 0.14);
+}
+.body-sidebar .standard-sidebar-item.active-sidebar {
+	box-shadow: inset 3px 0 0 var(--primary), 0 1px 3px rgba(41, 82, 227, 0.14);
+}
+[dir="rtl"] .body-sidebar .standard-sidebar-item.active-sidebar {
+	box-shadow: inset -3px 0 0 var(--primary), 0 1px 3px rgba(41, 82, 227, 0.14);
+}
+[data-theme="dark"] .body-sidebar {
+	box-shadow: 2px 0 14px rgba(0, 0, 0, 0.35);
+}
+[data-theme="dark"] .body-sidebar .standard-sidebar-item.active-sidebar {
+	box-shadow: inset 3px 0 0 #8FA9FF, 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* --------------------------------------------
+   3. MOTION — one 200ms ease for everything that moves in the sidebar (90-a11y-motion turns it off for reduced motion)
+   -------------------------------------------- */
+.body-sidebar,
+.body-sidebar-placeholder {
+	transition: width 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.st-workspace-rail {
+	transition: width 200ms cubic-bezier(0.4, 0, 0.2, 1), min-width 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.body-sidebar .standard-sidebar-item,
+.body-sidebar .standard-sidebar-item .item-anchor,
+.body-sidebar .sidebar-header,
+.body-sidebar .sidebar-item-label,
+.st-workspace-rail .st-rail-item {
+	transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+		box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1), opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.body-sidebar .drop-icon,
+.body-sidebar .sidebar-item-control .icon {
+	transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --------------------------------------------
+   4. FOOTER — profile with a settings button next to it (js/saas_theme.js setup_user_menu)
+   -------------------------------------------- */
+.body-sidebar .dropdown-navbar-user {
+	position: relative;
+}
+.body-sidebar .dropdown-navbar-user .sidebar-user-button {
+	padding-inline-end: 50px;
+}
+.body-sidebar .saas-footer-settings .icon {
+	width: 16px;
+	height: 16px;
+}
+.body-sidebar .saas-footer-settings {
+	position: absolute;
+	inset-inline-end: 28px;
+	top: 50%;
+	transform: translateY(-50%);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 8px;
+	color: var(--st-text-muted);
+	transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), color 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.body-sidebar .saas-footer-settings:hover {
+	background: var(--st-item-hover);
+	color: var(--st-item-active-text);
+}
+.body-sidebar-container:not(.expanded) .body-sidebar .saas-footer-settings {
+	display: none;
 }

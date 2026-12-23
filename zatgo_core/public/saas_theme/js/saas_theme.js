@@ -430,6 +430,20 @@ saas_theme.sidebar = {
 			}
 		});
 
+		// Footer: a settings button next to the profile (opens the user's own settings form)
+		const $holder = $user_btn.closest(".dropdown-navbar-user");
+		if ($holder.length && !$holder.find(".saas-footer-settings").length) {
+			const $gear = $('<a class="saas-footer-settings"></a>')
+				.attr({
+					href: "/desk/user/" + encodeURIComponent(frappe.session.user),
+					title: __("My Settings"),
+					"aria-label": __("My Settings"),
+				})
+				.html(frappe.utils.icon("setting", "sm"));
+			$gear.on("click", (e) => e.stopPropagation());
+			$holder.append($gear);
+		}
+
 		if (!this._user_menu_doc_bound) {
 			$(document).on("click.saas_user_menu", (e) => {
 				if (

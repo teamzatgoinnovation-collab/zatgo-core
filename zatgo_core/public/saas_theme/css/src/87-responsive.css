@@ -31,7 +31,7 @@
 
 	/* Geometry */
 	--zg-drawer-width: min(300px, calc(100vw - 56px));   /* always leaves a 56px strip of scrim to tap */
-	--zg-rail-compact-width: 60px;                       /* icon-only rail width (50-shell-rail-desk :root) */
+	--zg-rail-compact-width: 64px;                       /* icon-only rail width (50-shell-rail-desk :root) */
 	--zg-panel-offset: 0px;                              /* where Frappe's off-canvas sidebar panel starts (clear of the rail) */
 	--zg-drawer-dir: 1;                                  /* 1 = LTR, -1 = RTL; flips every slide-in */
 	--zg-nav-target: 40px;                               /* minimum touch target for shell controls */

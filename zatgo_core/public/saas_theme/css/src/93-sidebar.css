@@ -1,0 +1,97 @@
+/* ============================================
+   93. SIDEBAR SPEC — dual sidebar: rail + panel
+   Widths (250px panel / 64px collapsed) live in the tokens (00, 01, 40, 50). This partial adds what the spec asks on top:
+   rounded items, subtle shadows, one 200ms transition for every sidebar movement, a settings button in the footer.
+   ============================================ */
+
+/* --------------------------------------------
+   1. ROUNDED CORNERS
+   -------------------------------------------- */
+.body-sidebar .standard-sidebar-item,
+.body-sidebar .standard-sidebar-item .item-anchor,
+.body-sidebar .sidebar-header {
+	border-radius: 10px;
+}
+.st-workspace-rail .st-rail-item {
+	border-radius: 10px;
+}
+
+/* --------------------------------------------
+   2. SUBTLE SHADOWS — panel and rail lift off the page; the active item sits slightly above its neighbours
+   -------------------------------------------- */
+.body-sidebar {
+	box-shadow: 2px 0 14px rgba(15, 27, 61, 0.05);
+}
+.st-workspace-rail {
+	box-shadow: 2px 0 12px rgba(0, 0, 0, 0.14);
+}
+.body-sidebar .standard-sidebar-item.active-sidebar {
+	box-shadow: inset 3px 0 0 var(--primary), 0 1px 3px rgba(41, 82, 227, 0.14);
+}
+[dir="rtl"] .body-sidebar .standard-sidebar-item.active-sidebar {
+	box-shadow: inset -3px 0 0 var(--primary), 0 1px 3px rgba(41, 82, 227, 0.14);
+}
+[data-theme="dark"] .body-sidebar {
+	box-shadow: 2px 0 14px rgba(0, 0, 0, 0.35);
+}
+[data-theme="dark"] .body-sidebar .standard-sidebar-item.active-sidebar {
+	box-shadow: inset 3px 0 0 #8FA9FF, 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* --------------------------------------------
+   3. MOTION — one 200ms ease for everything that moves in the sidebar (90-a11y-motion turns it off for reduced motion)
+   -------------------------------------------- */
+.body-sidebar,
+.body-sidebar-placeholder {
+	transition: width 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.st-workspace-rail {
+	transition: width 200ms cubic-bezier(0.4, 0, 0.2, 1), min-width 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.body-sidebar .standard-sidebar-item,
+.body-sidebar .standard-sidebar-item .item-anchor,
+.body-sidebar .sidebar-header,
+.body-sidebar .sidebar-item-label,
+.st-workspace-rail .st-rail-item {
+	transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+		box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1), opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.body-sidebar .drop-icon,
+.body-sidebar .sidebar-item-control .icon {
+	transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --------------------------------------------
+   4. FOOTER — profile with a settings button next to it (js/saas_theme.js setup_user_menu)
+   -------------------------------------------- */
+.body-sidebar .dropdown-navbar-user {
+	position: relative;
+}
+.body-sidebar .dropdown-navbar-user .sidebar-user-button {
+	padding-inline-end: 50px;
+}
+.body-sidebar .saas-footer-settings .icon {
+	width: 16px;
+	height: 16px;
+}
+.body-sidebar .saas-footer-settings {
+	position: absolute;
+	inset-inline-end: 28px;
+	top: 50%;
+	transform: translateY(-50%);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 8px;
+	color: var(--st-text-muted);
+	transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), color 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.body-sidebar .saas-footer-settings:hover {
+	background: var(--st-item-hover);
+	color: var(--st-item-active-text);
+}
+.body-sidebar-container:not(.expanded) .body-sidebar .saas-footer-settings {
+	display: none;
+}

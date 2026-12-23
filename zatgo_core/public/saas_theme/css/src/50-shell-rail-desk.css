@@ -15,7 +15,7 @@ body.st-dual-sidebar .main-section {
 
 /* ===== Rail width — collapsed (icons) vs expanded (icons + labels) ===== */
 :root {
-	--st-rail-width: 60px;
+	--st-rail-width: 64px;
 	--st-rail-width-expanded: 184px;
 }
 
@@ -431,7 +431,7 @@ body.st-dual-sidebar .body-sidebar-container {
 
 /* When expanded, standard width */
 body.st-dual-sidebar .body-sidebar-container.expanded .body-sidebar {
-	width: 240px;
+	width: var(--st-sidebar-width);
 	position: relative;
 }
 
@@ -468,7 +468,7 @@ body.st-dual-sidebar .overlay {
 
 /* ===== Onboarding panel — shift right for workspace rail ===== */
 body.st-dual-sidebar .onb-panel {
-	left: calc(var(--st-rail-width) + 236px);
+	left: calc(var(--st-rail-width) + 246px);
 }
 
 /* ============================================
