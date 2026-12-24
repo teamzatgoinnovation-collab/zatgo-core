@@ -1,0 +1,75 @@
+/* ==========================================================================
+   94 - FORM SECTIONS AS CARDS + COLUMN DIVIDERS
+   Main document form only (.std-form-layout, not the child-table row form or dialogs).
+   Each section is an enclosed card with a tinted title strip, so a group of fields reads as one unit;
+   inside a section a thin vertical line separates the field columns. Frappe's columns are flattened into
+   one auto-fill grid (31), so the line is drawn at the start of every field cell and the cells of the first
+   column are clipped away (clip-path on the left edge only: dropdowns and focus rings still overflow).
+   ========================================================================== */
+
+.std-form-layout .form-section.card-section:not(.form-in-grid *, .empty-section, .hide-control) {
+	margin: 0 0 12px;
+	padding: 0;
+	border: 1px solid var(--border-color);
+	border-radius: 12px;
+	background: var(--fg-color);
+	box-shadow: var(--shadow-sm);
+}
+.std-form-layout .form-section.card-section.hide-border:not(.form-in-grid *) {
+	border: 1px solid var(--border-color);          /* Frappe's "hide border" only meant "no divider"; the card keeps its edge */
+}
+
+/* Title strip */
+.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-head {
+	margin: 0;
+	padding: 10px 16px;
+	border-bottom: 1px solid var(--border-color);
+	border-radius: 11px 11px 0 0;
+	background: var(--subtle-accent);
+	color: var(--heading-color);
+	font-weight: 600;
+}
+.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-head.collapsed {
+	border-bottom: 0;
+	border-radius: 11px;
+}
+
+.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body {
+	padding: 12px 16px 4px;
+}
+
+/* Column dividers */
+.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body {
+	align-items: stretch;
+	clip-path: inset(-12px -24px -800px 14px);       /* clip the left edge only: just right of the first column's line (cells start at 16px, the line sits 6px before them), left of the focus ring */
+}
+.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body:dir(rtl) {
+	clip-path: inset(-12px 14px -800px -24px);
+}
+.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body > .form-column > form > .frappe-control {
+	position: relative;
+}
+.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body > .form-column > form > .frappe-control:not([data-fieldtype="Table"], [data-fieldtype="HTML"], [data-fieldtype="Heading"])::before {
+	content: "";
+	position: absolute;
+	inset-block: 0 var(--zg-layout-gap, 8px);
+	inset-inline-start: calc(var(--zg-space-3) / -2);
+	border-inline-start: 1px solid #B7C9C6;
+	pointer-events: none;
+}
+
+/* Checkboxes: gathered in the right-hand column at the top of the section instead of scattered between inputs.
+   Visual only (DOM and tab order unchanged). Only where the section also has non-checkbox fields and there
+   are at least two columns; narrow screens keep the natural order. */
+@media (min-width: 900px) {
+	.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body:has(> .form-column > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="HTML"], [data-fieldtype="Heading"])) {
+		grid-auto-flow: row dense;
+	}
+	.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body:has(> .form-column > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="HTML"], [data-fieldtype="Heading"])) > .form-column > form > .frappe-control[data-fieldtype="Check"] {
+		order: -1;
+		grid-column: -2 / -1;
+	}
+	.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body:has(> .form-column > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="HTML"], [data-fieldtype="Heading"])) > .form-column > form > .frappe-control[data-fieldtype="Check"]:has(.help-box) {
+		grid-column: -3 / -1;
+	}
+}
