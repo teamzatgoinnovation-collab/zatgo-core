@@ -90,3 +90,24 @@
 		margin-inline-end: var(--padding-sm, 8px);
 	}
 }
+
+/* In the page header, beside the Help button: same height as it, a little air between the two. */
+.language-switcher-in-head {
+	margin-inline-start: auto;
+	margin-inline-end: 4px;
+}
+.language-switcher-in-head .language-switcher-trigger {
+	height: 28px;
+	padding: 0 10px;
+	border-radius: 8px;
+}
+.language-switcher-in-head .language-switcher-label {
+	font-size: var(--text-sm, 12px);
+}
+@media (max-width: 575px) {
+	/* Phones: the globe alone; the name is in the menu. */
+	.language-switcher-in-head .language-switcher-label,
+	.language-switcher-in-head .icon-xs {
+		display: none;
+	}
+}

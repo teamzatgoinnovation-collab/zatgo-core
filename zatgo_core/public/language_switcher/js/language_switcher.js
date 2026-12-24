@@ -25,6 +25,7 @@ language_switcher.init = function () {
 	}
 
 	language_switcher._inject(target);
+	language_switcher._follow_page();
 	language_switcher._observe(target.container.parentElement || document.body);
 };
 
@@ -35,6 +36,11 @@ language_switcher.init = function () {
 // Falls back to a bare <header> for any page that doesn't have this structure (e.g. the
 // setup wizard's placeholder header).
 language_switcher._find_target = function () {
+	const help = language_switcher._find_help();
+	if (help) {
+		return { container: help.parentElement, before: help, in_icon_row: true, in_head: true };
+	}
+
 	const avatar = document.querySelector(".desktop-navbar .desktop-avatar");
 	if (avatar && avatar.parentElement) {
 		return { container: avatar.parentElement, before: avatar, in_icon_row: true };
@@ -46,6 +52,34 @@ language_switcher._find_target = function () {
 	}
 
 	return null;
+};
+
+// The "?" Help button of the visible page header (public/js/zg_support_ticket.js): the switcher sits right before it, so the
+// header's right edge reads  [language] [?]. The page header is rebuilt on every route, so the widget follows it.
+language_switcher._find_help = function () {
+	const el = document.querySelector(".page-container:not([style*='display: none']) .page-head .page-head-content .zg-help");
+	return el || null;
+};
+
+language_switcher._remount = function () {
+	const widget = document.querySelector(".language-switcher");
+	const help = language_switcher._find_help();
+	if (!widget || !help) return;
+	if (widget.nextElementSibling === help) return;
+	const trigger = widget.querySelector(".language-switcher-trigger");
+	widget.classList.add("language-switcher-in-navbar", "language-switcher-in-head");
+	if (trigger) trigger.className = "language-switcher-trigger btn btn-default btn-sm";
+	help.parentElement.insertBefore(widget, help);
+};
+
+language_switcher._follow_page = function () {
+	if (language_switcher._following) return;
+	language_switcher._following = true;
+	const run = function () {
+		[150, 700, 1600].forEach(function (ms) { setTimeout(language_switcher._remount, ms); });
+	};
+	$(document).on("page-change form-refresh", run);
+	run();
 };
 
 language_switcher._observe = function (target) {
@@ -82,9 +116,9 @@ language_switcher._inject = function (target) {
 	// at all, or inherit a stale position meant for a different element. Opening/closing
 	// and positioning this specific dropdown are handled entirely below instead.
 	const $widget = $(`
-		<div class="language-switcher${target.in_icon_row ? " language-switcher-in-navbar" : ""}">
+		<div class="language-switcher${target.in_icon_row ? " language-switcher-in-navbar" : ""}${target.in_head ? " language-switcher-in-head" : ""}">
 			<button type="button"
-				class="language-switcher-trigger${target.in_icon_row ? " btn-reset nav-link text-muted" : " btn btn-default btn-sm"}"
+				class="language-switcher-trigger${target.in_icon_row && !target.in_head ? " btn-reset nav-link text-muted" : " btn btn-default btn-sm"}"
 				aria-haspopup="true"
 				aria-expanded="false"
 				title="${frappe.utils.escape_html(__("Language"))}">

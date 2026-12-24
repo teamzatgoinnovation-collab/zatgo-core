@@ -13,3 +13,9 @@ Hindi (`hi`), French (`fr`) and Bengali (`bn`). `ensure_ui_apps()` enables their
 - **Urdu layout:** Frappe treats only `ar`, `he`, `fa`, `ps` as right-to-left, so with Urdu selected the text is Urdu but the page
   layout stays left-to-right. Fixing that means overriding Frappe's `is_rtl` (Python and JS) and loading its RTL stylesheet; not done.
 - Adding a language: add the code to `SUPPORTED_LANGUAGE_CODES`, add `<code>.csv` with the same strings as `ar.csv`, run the tests.
+
+## Where the switcher sits
+
+The language selector is in the page header, right before the "?" Help button, and follows the header from page to page
+(`public/language_switcher/js/language_switcher.js`, `_remount`). On phones only the globe shows. Pages with no page header
+(login, setup wizard) keep the old fixed top-centre fallback.
