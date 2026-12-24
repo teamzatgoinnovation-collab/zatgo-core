@@ -46,9 +46,16 @@
 	--shadow-lg: 0 10px 28px rgba(13, 148, 136, 0.14), 0 0 1px rgba(11, 43, 42, 0.10);
 
 	/* Fields: tinted fill, white + brand ring on focus (91 supplies the geometry) */
-	--zg-field-bg: #F0F4F4;
-	--zg-field-bg-sunken: #F6F8F8;
+	/* Fields: white box with a visible edge (>= 3:1 on white); read-only = grey fill + light edge.
+	   91's CRM look (borderless, grey fill) is unreadable on a near-white canvas. */
+	--zg-field-bg: #FFFFFF;
+	--zg-field-bg-sunken: #EEF2F2;
+	--zg-field-border: #7F9190;
+	--zg-field-border-hover: #4F6563;
 	--zg-field-border-quiet: #D3DFDD;
+	--zg-field-hover-bg: #FFFFFF;
+	--zg-field-focus-border: #0D9488;
+	--zg-field-ring: 0 0 0 3px rgba(13, 148, 136, 0.25);
 	--zg-field-selected: #E1EEEC;
 
 	/* Buttons: brand-teal primary, tinted neutral */
@@ -124,6 +131,10 @@
 	--st-item-active-text: #99F6E4;
 	--zg-focus-ring: #5EEAD4;
 	--zg-field-selected: rgba(45, 182, 168, 0.22);
+	--zg-field-border: #6B7B79;
+	--zg-field-border-hover: #8FA09E;
+	--zg-field-focus-border: #5EEAD4;
+	--zg-field-ring: 0 0 0 3px rgba(94, 234, 212, 0.25);
 }
 
 /* --------------------------------------------
@@ -226,4 +237,26 @@ body.zg-single-sidebar.st-dual-sidebar {
 body.zg-erp-only .st-workspace-rail,
 body.zg-single-sidebar .st-workspace-rail {
 	display: none !important;
+}
+
+
+/* --------------------------------------------
+   9. FIELD VISIBILITY — a user must tell at a glance where to type
+   -------------------------------------------- */
+.frappe-control .control-label.reqd::after,
+.frappe-control .label-area.reqd::after {
+	color: #CC6350;
+	font-weight: 700;
+}
+/* Child-table cells: every editable cell is a visible box, rows are separated */
+.form-grid .grid-body .editable-row .form-control {
+	background-color: var(--zg-field-bg);
+	border: 1px solid var(--zg-field-border);
+	border-radius: 0;
+}
+.form-grid .grid-body .editable-row .form-control:focus {
+	border-color: var(--zg-field-focus-border);
+}
+.form-grid .grid-row > .row .col {
+	border-inline-end: 1px solid var(--zg-field-border-quiet);
 }
