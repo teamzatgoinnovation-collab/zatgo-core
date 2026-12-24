@@ -8109,21 +8109,21 @@ body.zg-single-sidebar:not(.zg-erp-only):not(.zg-in-erp) .body-sidebar .sidebar-
 	pointer-events: none;
 }
 
-/* Checkboxes: gathered in the right-hand column at the top of the section instead of scattered between inputs.
-   Visual only (DOM and tab order unchanged). Only where the section also has non-checkbox fields and there
-   are at least two columns; narrow screens keep the natural order. */
-@media (min-width: 900px) {
+/* Checkboxes: placed after the inputs and packed into the free cells (dense flow), first the empty cells beside
+   the last input row, then rows of their own across the full width. Responsive by construction: any column count,
+   no empty block beside or under the inputs. Visual order only (DOM and tab order unchanged). Only in sections that
+   also hold non-checkbox fields, so a section made only of checkboxes keeps the natural order. */
+@media (min-width: 701px) {
 	.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body:has(> .form-column > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="HTML"], [data-fieldtype="Heading"])) {
 		grid-auto-flow: row dense;
-		/* the checkbox column is a compact fixed-width track; the fields share all the remaining width */
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--zg-field-min)), 1fr)) minmax(240px, 320px);
 	}
 	.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body:has(> .form-column > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="HTML"], [data-fieldtype="Heading"])) > .form-column > form > .frappe-control[data-fieldtype="Check"] {
-		order: -1;
-		grid-column: -2 / -1;
+		order: 1;
+		align-self: center;
+		grid-column: span 1;                         /* 31 gives every checkbox with a (possibly empty) .help-box two cells */
 	}
-	.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body:has(> .form-column > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="HTML"], [data-fieldtype="Heading"])) > .form-column > form > .frappe-control[data-fieldtype="Check"]:has(.help-box) {
-		grid-column: -2 / -1;
+	.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body > .form-column > form > .frappe-control[data-fieldtype="Check"]:has(.help-box:not(:empty)) {
+		grid-column: span 2;
 	}
 }
 
