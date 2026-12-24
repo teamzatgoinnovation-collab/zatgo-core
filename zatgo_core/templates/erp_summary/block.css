@@ -6,13 +6,13 @@
 .zgs-card { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--border-color, #e2e6e9); border-radius: 12px; background: var(--card-bg, #fff); text-decoration: none; color: inherit; }
 .zgs-card:hover { background: var(--fg-hover-color, #f3f3f3); }
 /* One accent per tile: coloured top edge, tinted head, coloured figure (the order is the shortcut order: invoices, orders) */
-.zgs-card { --zgs-c: #0D9488; --zgs-bg: #E3F5F3; border-top: 3px solid var(--zgs-c); background-image: linear-gradient(180deg, var(--zgs-bg) 0, rgba(255,255,255,0) 64px); }
-.zgs-card:nth-child(4n+2) { --zgs-c: #D9442E; --zgs-bg: #FFECE8; }
-.zgs-card:nth-child(4n+3) { --zgs-c: #B76E00; --zgs-bg: #FFF4DD; }
-.zgs-card:nth-child(4n+4) { --zgs-c: #4F5BD5; --zgs-bg: #ECEEFF; }
+.zgs-card { --zgs-c: #0D9488; --zgs-bg: #E8F5F3; border-top: 3px solid var(--zgs-c); background-image: linear-gradient(180deg, var(--zgs-bg) 0, rgba(255,255,255,0) 64px); }
+.zgs-card:nth-child(4n+2) { --zgs-c: #CC6350; --zgs-bg: #FCEEEA; }
+.zgs-card:nth-child(4n+3) { --zgs-c: #B07A1E; --zgs-bg: #FAF3E4; }
+.zgs-card:nth-child(4n+4) { --zgs-c: #6B72BF; --zgs-bg: #F0F1FA; }
 .zgs-card .zgs-count { color: var(--zgs-c); font-weight: 700; }
-.zgs-products { --zgs-c: #0F766E; --zgs-bg: #E3F5F3; }
-.zgs-categories { --zgs-c: #D9442E; --zgs-bg: #FFECE8; }
+.zgs-products { --zgs-c: #0F766E; --zgs-bg: #E8F5F3; }
+.zgs-categories { --zgs-c: #CC6350; --zgs-bg: #FCEEEA; }
 .zgs-top { border-top: 3px solid var(--zgs-c); background-image: linear-gradient(180deg, var(--zgs-bg) 0, rgba(255,255,255,0) 56px); }
 .zgs-top .zgs-top-title { color: var(--zgs-c); font-weight: 600; }
 [data-theme="dark"] .zgs-card, [data-theme="dark"] .zgs-top { background-image: none; }

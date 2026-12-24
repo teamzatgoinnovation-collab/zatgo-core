@@ -549,15 +549,15 @@ body {
 	--zg-wash-2: rgba(0, 0, 0, 0.04);
 
 	/* Accent pairs (tinted bg + readable fg): sidebar section icons, file-type icons, tags, counters */
-	--zg-accent-blue-bg: #E8F0FE;   --zg-accent-blue-fg: #1A73E8;
-	--zg-accent-amber-bg: #FEF3E0;  --zg-accent-amber-fg: #E8A317;
-	--zg-accent-green-bg: #E6F4EA;  --zg-accent-green-fg: #1E8E3E;
-	--zg-accent-purple-bg: #F3E8FD; --zg-accent-purple-fg: #8430CE;
-	--zg-accent-red-bg: #FDECEA;    --zg-accent-red-fg: #D93025;
-	--zg-accent-indigo-bg: #E8EAF6; --zg-accent-indigo-fg: #3F51B5;
-	--zg-accent-orange-bg: #fff3e0; --zg-accent-orange-fg: #e65100;
-	--zg-accent-pink-bg: #FCE7F1;   --zg-accent-pink-fg: #C2255C;
-	--zg-accent-teal-bg: #DDF4F0;   --zg-accent-teal-fg: #0B7A6E;
+	--zg-accent-blue-bg: #E8F0FE;   --zg-accent-blue-fg: #4F86C6;
+	--zg-accent-amber-bg: #FEF3E0;  --zg-accent-amber-fg: #D9A441;
+	--zg-accent-green-bg: #E6F4EA;  --zg-accent-green-fg: #3F9A5E;
+	--zg-accent-purple-bg: #F3E8FD; --zg-accent-purple-fg: #8A5DB8;
+	--zg-accent-red-bg: #FDECEA;    --zg-accent-red-fg: #CF5B52;
+	--zg-accent-indigo-bg: #E8EAF6; --zg-accent-indigo-fg: #6670B5;
+	--zg-accent-orange-bg: #fff3e0; --zg-accent-orange-fg: #D9773A;
+	--zg-accent-pink-bg: #FCE7F1;   --zg-accent-pink-fg: #C5527C;
+	--zg-accent-teal-bg: #DDF4F0;   --zg-accent-teal-fg: #2A8F84;
 
 	/* Light tints for icons on the always-dark workspace rail (same in both themes) */
 	--zg-rail-hue-1: #7FA0FF;
@@ -578,15 +578,15 @@ body {
 	--zg-dark-surface-1: #21262D;
 	--zg-dark-surface-2: #30363D;
 
-	--zg-accent-blue-bg: rgba(26, 115, 232, 0.15);   --zg-accent-blue-fg: #6EAAFF;
-	--zg-accent-amber-bg: rgba(232, 163, 23, 0.15);  --zg-accent-amber-fg: #FFC94D;
-	--zg-accent-green-bg: rgba(30, 142, 62, 0.15);   --zg-accent-green-fg: #5CD87D;
-	--zg-accent-purple-bg: rgba(132, 48, 206, 0.15); --zg-accent-purple-fg: #BB86FC;
-	--zg-accent-red-bg: rgba(217, 48, 37, 0.15);     --zg-accent-red-fg: #F28B82;
+	--zg-accent-blue-bg: rgba(26, 115, 232, 0.15);   --zg-accent-blue-fg: #8DB4E6;
+	--zg-accent-amber-bg: rgba(232, 163, 23, 0.15);  --zg-accent-amber-fg: #EBC272;
+	--zg-accent-green-bg: rgba(30, 142, 62, 0.15);   --zg-accent-green-fg: #7CCB93;
+	--zg-accent-purple-bg: rgba(132, 48, 206, 0.15); --zg-accent-purple-fg: #B79AE0;
+	--zg-accent-red-bg: rgba(217, 48, 37, 0.15);     --zg-accent-red-fg: #E79C95;
 	--zg-accent-indigo-bg: rgba(63, 81, 181, 0.15);  --zg-accent-indigo-fg: #9FA8DA;
-	--zg-accent-orange-bg: rgba(230, 81, 0, 0.15);   --zg-accent-orange-fg: #ff9800;
-	--zg-accent-pink-bg: rgba(214, 51, 108, 0.15);   --zg-accent-pink-fg: #F783AC;
-	--zg-accent-teal-bg: rgba(13, 148, 136, 0.15);   --zg-accent-teal-fg: #4FD1C5;
+	--zg-accent-orange-bg: rgba(230, 81, 0, 0.15);   --zg-accent-orange-fg: #EBA765;
+	--zg-accent-pink-bg: rgba(214, 51, 108, 0.15);   --zg-accent-pink-fg: #E89AB5;
+	--zg-accent-teal-bg: rgba(13, 148, 136, 0.15);   --zg-accent-teal-fg: #6CCBC0;
 }
 /* ============================================
    4. BUTTONS — moved to 82-buttons.css
@@ -7631,25 +7631,25 @@ body {
 	--text-muted: #5F7573;
 	--text-light: #8AA09E;
 
-	--bg-color: #F5FAF9;               /* page canvas: white cards and panels lift off it */
-	--subtle-accent: #EEF9F7;
-	--subtle-fg: #E3F5F3;
-	--fg-hover-color: #E6F6F4;
-	--control-bg: #EEF2FB;
-	--control-bg-on-gray: #E6ECFA;
-	--awesomplete-hover-bg: #E6F6F4;
-	--sidebar-select-color: #DDF3F0;
-	--sidebar-hover-color: #E6F6F4;
-	--btn-default-bg: #EEF2FB;
-	--btn-default-hover-bg: #D9F0ED;
-	--btn-ghost-hover-bg: #E6F6F4;
+	--bg-color: #F6F8F8;               /* page canvas: white cards and panels lift off it */
+	--subtle-accent: #F0F5F5;
+	--subtle-fg: #E8F0EF;
+	--fg-hover-color: #EDF3F2;
+	--control-bg: #EFF3F3;
+	--control-bg-on-gray: #E8EEEE;
+	--awesomplete-hover-bg: #EDF3F2;
+	--sidebar-select-color: #E2F1EF;
+	--sidebar-hover-color: #EDF3F2;
+	--btn-default-bg: #EFF3F3;
+	--btn-default-hover-bg: #E4ECEB;
+	--btn-ghost-hover-bg: #EDF3F2;
 
-	--border-color: #E4E9F5;
-	--dark-border-color: #CFE3E0;
-	--table-border-color: #E4E9F5;
-	--divider-color: #E4E9F5;
-	--sidebar-border-color: #D8ECE9;
-	--btn-group-border-color: #CFE3E0;
+	--border-color: #E3E9E8;
+	--dark-border-color: #D3DFDD;
+	--table-border-color: #E3E9E8;
+	--divider-color: #E3E9E8;
+	--sidebar-border-color: #E3EAE9;
+	--btn-group-border-color: #D3DFDD;
 	--border-primary: #0D9488;
 
 	--shadow-sm: 0 1px 2px rgba(11, 43, 42, 0.06);
@@ -7658,10 +7658,10 @@ body {
 	--shadow-lg: 0 10px 28px rgba(13, 148, 136, 0.14), 0 0 1px rgba(11, 43, 42, 0.10);
 
 	/* Fields: tinted fill, white + brand ring on focus (91 supplies the geometry) */
-	--zg-field-bg: #EEF2FB;
-	--zg-field-bg-sunken: #F5FAF9;
-	--zg-field-border-quiet: #CFE3E0;
-	--zg-field-selected: #D9F0ED;
+	--zg-field-bg: #F0F4F4;
+	--zg-field-bg-sunken: #F6F8F8;
+	--zg-field-border-quiet: #D3DFDD;
+	--zg-field-selected: #E1EEEC;
 
 	/* Buttons: brand-teal primary, tinted neutral */
 	--zg-btn-primary-bg: #0D9488;
@@ -7686,11 +7686,11 @@ body {
 	--zg-focus-ring: #0D9488;
 
 	/* Sidebar: light teal-white surface, teal active pill */
-	--st-sidebar-bg: #F7F9FF;
-	--st-sidebar-border: #D8ECE9;
-	--st-item-hover: #E6F6F4;
-	--st-item-active-bg: #D9F0ED;
-	--st-item-active-text: #0B5F58;
+	--st-sidebar-bg: #F8FAFA;
+	--st-sidebar-border: #E3EAE9;
+	--st-item-hover: #EDF3F2;
+	--st-item-active-bg: #E2F1EF;
+	--st-item-active-text: #0F766E;
 	--st-text-primary: #0B2B2A;
 	--st-text-secondary: #34504E;
 	--st-text-muted: #5F7573;
@@ -7700,13 +7700,13 @@ body {
 	--zg-tab-fg-active: #0D9488;
 	--zg-tab-fg-hover: #0B5F58;
 	--zg-tab-line-hover: #7DD3C8;
-	--zg-menu-border: #E4E9F5;
-	--zg-menu-bg-hover: #EFF9F8;
-	--zg-menu-bg-active: #DDF3F0;
-	--zg-menu-bg-press: #CBEAE6;
-	--zg-menu-fg-active: #0B5F58;
+	--zg-menu-border: #E3E9E8;
+	--zg-menu-bg-hover: #F0F5F4;
+	--zg-menu-bg-active: #E2F1EF;
+	--zg-menu-bg-press: #D3E8E5;
+	--zg-menu-fg-active: #0F766E;
 
-	--highlight-color: #EEF9F7;
+	--highlight-color: #F0F6F5;
 	--highlight-shadow: 0 0 0 1px #B9DDD8;
 	--code-block-bg: #0B2B2A;
 	--code-block-text: #BFD8D4;
@@ -7743,7 +7743,7 @@ body {
    -------------------------------------------- */
 .page-head {
 	border-top: 3px solid transparent;
-	border-image: linear-gradient(90deg, #0D9488 0%, #FF6B57 55%, #F59E0B 100%) 1;
+	border-image: linear-gradient(90deg, #0D9488 0%, #EE8D7B 55%, #F2C265 100%) 1;
 }
 .page-head .page-title .title-text {
 	font-weight: 700;
@@ -7783,16 +7783,16 @@ body {
 :root:not([data-theme="dark"]) .datatable .dt-header .dt-cell--header,
 [data-theme="light"] .list-row-container .list-row-head,
 [data-theme="light"] .form-grid .grid-heading-row {
-	background: #E6F6F4;
+	background: #EDF4F3;
 	color: #17413F;
 	font-weight: 600;
 }
 :root:not([data-theme="dark"]) .list-row-container .list-row:not(.list-row-head):hover {
-	background: #EFF9F8;
+	background: #F4F8F8;
 }
 :root:not([data-theme="dark"]) .list-row-container .list-row.list-row--checked,
 :root:not([data-theme="dark"]) .list-row-container .list-row:has(.list-row-checkbox:checked) {
-	background: #DDF3F0;
+	background: #E3F0EE;
 }
 
 /* --------------------------------------------
@@ -7819,7 +7819,7 @@ body {
 	font-weight: 600;
 }
 :root:not([data-theme="dark"]) .modal .modal-header {
-	background: linear-gradient(180deg, #EEF9F7 0%, rgba(255, 255, 255, 0) 100%);
+	background: linear-gradient(180deg, #F1F7F6 0%, rgba(255, 255, 255, 0) 100%);
 	border-radius: var(--border-radius-2xl) var(--border-radius-2xl) 0 0;
 }
 
@@ -7867,10 +7867,10 @@ body.zg-single-sidebar .st-workspace-rail {
 	box-shadow: 2px 0 12px rgba(0, 0, 0, 0.14);
 }
 .body-sidebar .standard-sidebar-item.active-sidebar {
-	box-shadow: inset 3px 0 0 var(--primary), 0 1px 3px rgba(13, 148, 136, 0.14);
+	box-shadow: inset 3px 0 0 var(--primary), 0 1px 2px rgba(13, 148, 136, 0.08);
 }
 [dir="rtl"] .body-sidebar .standard-sidebar-item.active-sidebar {
-	box-shadow: inset -3px 0 0 var(--primary), 0 1px 3px rgba(13, 148, 136, 0.14);
+	box-shadow: inset -3px 0 0 var(--primary), 0 1px 2px rgba(13, 148, 136, 0.08);
 }
 [data-theme="dark"] .body-sidebar {
 	box-shadow: 2px 0 14px rgba(0, 0, 0, 0.35);
