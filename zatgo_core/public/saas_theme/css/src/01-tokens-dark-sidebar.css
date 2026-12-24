@@ -3,9 +3,9 @@
    ============================================ */
 
 [data-theme="dark"] {
-	--primary: #7195EC;
-	--primary-color: #7195EC;
-	--brand-color: #7195EC;
+	--primary: #2DB6A8;
+	--primary-color: #2DB6A8;
+	--brand-color: #2DB6A8;
 
 	--gray-900: #0D1117;
 	--gray-800: #161B22;
@@ -41,7 +41,7 @@
 	--dark-border-color: #30363D;
 	--table-border-color: #21262D;
 
-	--btn-primary: #7195EC;
+	--btn-primary: #2DB6A8;
 	--btn-default-bg: #21262D;
 	--btn-default-hover-bg: #30363D;
 	--btn-ghost-hover-bg: #21262D;
@@ -51,7 +51,7 @@
 	--shadow-panel-left: -4px 0 24px rgba(0, 0, 0, 0.3);
 
 	--sidebar-hover-color: #21262D;
-	--sidebar-active-color: #1A2E4A;
+	--sidebar-active-color: #123B38;
 	--sidebar-border-color: #21262D;
 	--divider-color: #21262D;
 	--surface-menu-bar: #0D1117;
@@ -74,7 +74,7 @@
 	--ink-gray-7: #C9D1D9;
 	--ink-gray-8: #E6EDF3;
 	--ink-gray-9: #F0F6FC;
-	--ink-blue-link: #7195EC;
+	--ink-blue-link: #2DB6A8;
 	--ink-white: #0D1117;
 
 	--outline-gray-1: #21262D;
@@ -83,13 +83,13 @@
 	--outline-gray-4: #6E7681;
 	--outline-gray-modals: #30363D;
 
-	--surface-blue-1: #0D1B33;
-	--surface-blue-2: #142A4D;
-	--surface-blue-3: #7195EC;
+	--surface-blue-1: #0C2B29;
+	--surface-blue-2: #134240;
+	--surface-blue-3: #2DB6A8;
 
-	--checkbox-color: #7195EC;
-	--date-active-bg: #7195EC;
-	--progress-bar-bg: #7195EC;
+	--checkbox-color: #2DB6A8;
+	--date-active-bg: #2DB6A8;
+	--progress-bar-bg: #2DB6A8;
 
 	--scrollbar-thumb-color: #484F58;
 	--scrollbar-track-color: #21262D;
@@ -105,9 +105,9 @@
 	--st-sidebar-width: 250px;
 	--st-sidebar-border: #E3E8EE;
 	--st-item-hover: #F4F6F8;
-	--st-item-active-bg: #2952E3;
+	--st-item-active-bg: #0F766E;
 	--st-item-active-text: #FFFFFF;
-	--st-text-primary: #0A2540;
+	--st-text-primary: #0B2B2A;
 	--st-text-secondary: #425466;
 	--st-text-muted: #697386;
 	--st-section-color: #8792A2;
@@ -126,7 +126,7 @@
 	--st-sidebar-bg: #0D1117;
 	--st-sidebar-border: #21262D;
 	--st-item-hover: rgba(255, 255, 255, 0.05);
-	--st-item-active-bg: #7195EC;
+	--st-item-active-bg: #2DB6A8;
 	--st-item-active-text: #FFFFFF;
 	--st-text-primary: #E6EDF3;
 	--st-text-secondary: #8B949E;

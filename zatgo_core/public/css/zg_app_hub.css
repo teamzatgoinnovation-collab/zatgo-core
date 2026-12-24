@@ -173,7 +173,7 @@
 	opacity: 0.6;
 }
 .zg-switch:focus-visible {
-	outline: 2px solid var(--primary, #2952E3);
+	outline: 2px solid var(--primary, #0F766E);
 	outline-offset: 2px;
 	border-radius: var(--border-radius, 6px);
 }

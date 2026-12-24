@@ -46,7 +46,7 @@
 	--zg-z-drawer: 1040;
 
 	/* Focus */
-	--zg-focus-ring: #2952E3;
+	--zg-focus-ring: #0F766E;
 	--zg-focus-offset: 2px;
 
 	/* Status — semantic, shared by alerts, toasts, badges */
@@ -64,11 +64,11 @@
 }
 
 [data-theme="dark"] {
-	--zg-focus-ring: #7195EC;
+	--zg-focus-ring: #2DB6A8;
 
 	/* Frappe's dark alert tokens are overridden by the light :root block above, so restate them */
 	--alert-bg-info: rgba(113, 149, 236, 0.14);
-	--alert-text-info: #A9C0F6;
+	--alert-text-info: #99F6E4;
 	--alert-bg-success: rgba(52, 199, 110, 0.14);
 	--alert-text-success: #6EDC9A;
 	--alert-bg-danger: rgba(255, 99, 125, 0.14);
@@ -86,7 +86,7 @@
    ============================================ */
 :root,
 [data-theme="light"] {
-	--zg-brand: #2952E3;              /* fixed brand colour (rail accents, focus) — same in both themes */
+	--zg-brand: #0F766E;              /* fixed brand colour (rail accents, focus) — same in both themes */
 	--zg-brand-rgb: 41, 82, 227;
 	--zg-on-primary: #FFFFFF;
 	--zg-danger-solid: #DF1B41;
