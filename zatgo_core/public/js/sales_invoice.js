@@ -288,7 +288,10 @@ frappe.ui.form.on("Sales Invoice", {
 		const prevAuto = frm.__care_of_auto;
 		if (current && current !== prevAuto) return; // typed by the user: keep
 		let value = "";
-		if (frm.doc.customer) {
+		// A site where the Customer field was never created has nothing to pre-fill; asking for it would pop an error.
+		const customer_meta = frappe.get_meta("Customer");
+		const has_default = !!(customer_meta && (customer_meta.fields || []).some((f) => f.fieldname === "custom_default_care_of"));
+		if (frm.doc.customer && has_default) {
 			const r = await frappe.db.get_value("Customer", frm.doc.customer, "custom_default_care_of");
 			value = ((r && r.message && r.message.custom_default_care_of) || "").trim();
 		}
