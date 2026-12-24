@@ -67,9 +67,44 @@ zatgo_core.support.mount_help_button = function () {
 	$content.append($wrap);
 };
 
+// A search box in the page header: the awesomebar. Frappe v16 only offers it as a sidebar item ("Search  Ctrl+K", hidden
+// while the sidebar is collapsed), so it is easy to think it is missing. The box opens the very same search dialog
+// (it clicks that item), so there is one search, not two. Phones: icon only.
+zatgo_core.support.mount_search_box = function () {
+	if (!frappe.boot.desk_settings?.search_bar) return;
+	const $content = $(".page-container:visible .page-head .page-head-content").first();
+	if (!$content.length || $content.find(".zg-head-search").length) return;
+	if (!document.getElementById("zg-head-search-css")) {
+		$("head").append(`<style id="zg-head-search-css">
+			.zg-head-search { display:flex; align-items:center; gap:8px; min-width:200px; margin-inline-start:8px; justify-content:flex-start; color:var(--text-muted); font-weight:400; }
+			.zg-head-search .zg-head-search-kbd { margin-inline-start:auto; padding:0 6px; border:1px solid var(--border-color); border-radius:4px; font-size:11px; line-height:18px; }
+			@media (max-width: 900px) { .zg-head-search { min-width:0; } .zg-head-search .zg-head-search-label, .zg-head-search .zg-head-search-kbd { display:none; } }
+		</style>`);
+	}
+	const mac = frappe.utils.is_mac && frappe.utils.is_mac();
+	const $box = $(`
+		<button type="button" class="btn btn-default btn-sm zg-head-search" title="${__("Search")}" aria-label="${__("Search")}">
+			${frappe.utils.icon("search", "sm")}
+			<span class="zg-head-search-label">${__("Search")}</span>
+			<span class="zg-head-search-kbd">${mac ? "⌘K" : "Ctrl+K"}</span>
+		</button>`);
+	$box.on("click", () => $("#navbar-modal-search").first().trigger("click"));
+	const $anchor = $content.find(".language-switcher").first().length
+		? $content.find(".language-switcher").first()
+		: $content.find(".zg-help").first();
+	if ($anchor.length) $box.insertBefore($anchor);
+	else $content.append($box);
+};
+
 (function () {
 	// Page headers are built after each route change (and rebuilt by some views): try a few times.
-	const schedule = () => [100, 600, 1500].forEach((ms) => setTimeout(zatgo_core.support.mount_help_button, ms));
+	const schedule = () =>
+		[100, 600, 1500].forEach((ms) =>
+			setTimeout(() => {
+				zatgo_core.support.mount_help_button();
+				zatgo_core.support.mount_search_box();
+			}, ms)
+		);
 	$(document).on("page-change form-refresh", schedule);
 	$(schedule);
 })();
