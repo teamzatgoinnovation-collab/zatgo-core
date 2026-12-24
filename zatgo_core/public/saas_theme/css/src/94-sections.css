@@ -64,13 +64,15 @@
 @media (min-width: 900px) {
 	.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body:has(> .form-column > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="HTML"], [data-fieldtype="Heading"])) {
 		grid-auto-flow: row dense;
+		/* the checkbox column is a compact fixed-width track; the fields share all the remaining width */
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--zg-field-min)), 1fr)) minmax(240px, 320px);
 	}
 	.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body:has(> .form-column > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="HTML"], [data-fieldtype="Heading"])) > .form-column > form > .frappe-control[data-fieldtype="Check"] {
 		order: -1;
 		grid-column: -2 / -1;
 	}
 	.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body:has(> .form-column > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="HTML"], [data-fieldtype="Heading"])) > .form-column > form > .frappe-control[data-fieldtype="Check"]:has(.help-box) {
-		grid-column: -3 / -1;
+		grid-column: -2 / -1;
 	}
 }
 
