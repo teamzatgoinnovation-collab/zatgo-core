@@ -3,7 +3,7 @@
    Loads after 91 (the neutral CRM look) and re-points its tokens: teal primary actions instead of near-black, teal-tinted
    surfaces and borders, coloured tab / menu / sidebar active states, tinted table headers, accent-topped workspace tiles and a
    brand gradient line on the page header. Components are untouched except where a rule below says so.
-   Brand teal is #0F766E (00-tokens --primary; keep login.css --st-login-primary in step).
+   Brand teal is #0D9488 (00-tokens --primary; keep login.css --st-login-primary in step).
    Accent hues (--zg-hue-bg / --zg-hue-fg) come from 88-accents and cycle by position in the list: a known limit, see docs/saas_theme.md.
    ============================================ */
 
@@ -38,12 +38,12 @@
 	--divider-color: #E4E9F5;
 	--sidebar-border-color: #D8ECE9;
 	--btn-group-border-color: #CFE3E0;
-	--border-primary: #0F766E;
+	--border-primary: #0D9488;
 
 	--shadow-sm: 0 1px 2px rgba(11, 43, 42, 0.06);
 	--shadow-base: 0 1px 3px rgba(11, 43, 42, 0.08), 0 0 1px rgba(11, 43, 42, 0.08);
-	--shadow-md: 0 6px 16px rgba(15, 118, 110, 0.10), 0 0 1px rgba(11, 43, 42, 0.10);
-	--shadow-lg: 0 10px 28px rgba(15, 118, 110, 0.14), 0 0 1px rgba(11, 43, 42, 0.10);
+	--shadow-md: 0 6px 16px rgba(13, 148, 136, 0.10), 0 0 1px rgba(11, 43, 42, 0.10);
+	--shadow-lg: 0 10px 28px rgba(13, 148, 136, 0.14), 0 0 1px rgba(11, 43, 42, 0.10);
 
 	/* Fields: tinted fill, white + brand ring on focus (91 supplies the geometry) */
 	--zg-field-bg: #EEF2FB;
@@ -52,26 +52,26 @@
 	--zg-field-selected: #D9F0ED;
 
 	/* Buttons: brand-teal primary, tinted neutral */
-	--zg-btn-primary-bg: #0F766E;
-	--zg-btn-primary-bg-hover: #0B5F58;
-	--zg-btn-primary-bg-active: #134E4A;
+	--zg-btn-primary-bg: #0D9488;
+	--zg-btn-primary-bg-hover: #0F766E;
+	--zg-btn-primary-bg-active: #115E59;
 	--zg-btn-primary-fg: #FFFFFF;
-	--zg-btn-primary-shadow: 0 1px 2px rgba(15, 118, 110, 0.35);
-	--zg-btn-primary-shadow-hover: 0 4px 10px rgba(15, 118, 110, 0.30);
+	--zg-btn-primary-shadow: 0 1px 2px rgba(13, 148, 136, 0.35);
+	--zg-btn-primary-shadow-hover: 0 4px 10px rgba(13, 148, 136, 0.30);
 	--zg-btn-neutral-bg: #EEF2FB;
 	--zg-btn-neutral-bg-hover: #D9F0ED;
 	--zg-btn-neutral-bg-active: #CBEAE6;
 	--zg-btn-neutral-fg: #17413F;
-	--zg-btn-link-fg: #0F766E;
+	--zg-btn-link-fg: #0D9488;
 
 	/* Selection controls and progress follow the primary action */
-	--checkbox-color: #0F766E;
-	--checkbox-focus-shadow: 0 0 0 2px rgba(15, 118, 110, 0.25);
-	--date-active-bg: #0F766E;
+	--checkbox-color: #0D9488;
+	--checkbox-focus-shadow: 0 0 0 2px rgba(13, 148, 136, 0.25);
+	--date-active-bg: #0D9488;
 	--date-active-text: #FFFFFF;
-	--progress-bar-bg: #0F766E;
+	--progress-bar-bg: #0D9488;
 	--switch-bg: #BFD8D4;
-	--zg-focus-ring: #0F766E;
+	--zg-focus-ring: #0D9488;
 
 	/* Sidebar: light teal-white surface, teal active pill */
 	--st-sidebar-bg: #F7F9FF;
@@ -85,7 +85,7 @@
 	--st-section-color: #8AA09E;
 
 	/* Tabs and menus */
-	--zg-tab-fg-active: #0F766E;
+	--zg-tab-fg-active: #0D9488;
 	--zg-tab-fg-hover: #0B5F58;
 	--zg-tab-line-hover: #7DD3C8;
 	--zg-menu-border: #E4E9F5;
@@ -131,7 +131,7 @@
    -------------------------------------------- */
 .page-head {
 	border-top: 3px solid transparent;
-	border-image: linear-gradient(90deg, #0F766E 0%, #FF6B57 55%, #F59E0B 100%) 1;
+	border-image: linear-gradient(90deg, #0D9488 0%, #FF6B57 55%, #F59E0B 100%) 1;
 }
 .page-head .page-title .title-text {
 	font-weight: 700;

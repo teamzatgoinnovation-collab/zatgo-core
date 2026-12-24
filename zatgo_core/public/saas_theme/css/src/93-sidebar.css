@@ -26,10 +26,10 @@
 	box-shadow: 2px 0 12px rgba(0, 0, 0, 0.14);
 }
 .body-sidebar .standard-sidebar-item.active-sidebar {
-	box-shadow: inset 3px 0 0 var(--primary), 0 1px 3px rgba(15, 118, 110, 0.14);
+	box-shadow: inset 3px 0 0 var(--primary), 0 1px 3px rgba(13, 148, 136, 0.14);
 }
 [dir="rtl"] .body-sidebar .standard-sidebar-item.active-sidebar {
-	box-shadow: inset -3px 0 0 var(--primary), 0 1px 3px rgba(15, 118, 110, 0.14);
+	box-shadow: inset -3px 0 0 var(--primary), 0 1px 3px rgba(13, 148, 136, 0.14);
 }
 [data-theme="dark"] .body-sidebar {
 	box-shadow: 2px 0 14px rgba(0, 0, 0, 0.35);

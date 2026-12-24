@@ -90,14 +90,14 @@
 	   values are intentionally duplicated here and must be kept in sync
 	   with saas_theme.css's :root brand tokens by hand. Mapping (see
 	   saas_theme.css's own canonical-source comment above its :root):
-	     --st-login-primary       (#0F766E) mirrors --primary / --blue-500 (line 22 / 158)
+	     --st-login-primary       (#0D9488) mirrors --primary / --blue-500 (line 22 / 158)
 	     --st-login-primary-hover (#0B5F58) mirrors --blue-600            (line 159)
 	     --st-login-danger        (#DF1B41) mirrors --alert-text-danger   (line 174)
 	   The file-header comment atop saas_theme.css also restates these hex
 	   values in prose — that's a third place to update. See README's
 	   "Maintaining Brand Tokens" section for the full cross-reference and
 	   a grep command to verify all three stay in sync after a brand edit. */
-	--st-login-primary: #0F766E;
+	--st-login-primary: #0D9488;
 	--st-login-primary-hover: #0B5F58;
 	--st-login-primary-rgb: 41, 82, 227;
 	--st-login-danger: #DF1B41;

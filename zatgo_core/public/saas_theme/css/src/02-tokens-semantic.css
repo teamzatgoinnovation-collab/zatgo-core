@@ -46,7 +46,7 @@
 	--zg-z-drawer: 1040;
 
 	/* Focus */
-	--zg-focus-ring: #0F766E;
+	--zg-focus-ring: #0D9488;
 	--zg-focus-offset: 2px;
 
 	/* Status — semantic, shared by alerts, toasts, badges */
@@ -86,7 +86,7 @@
    ============================================ */
 :root,
 [data-theme="light"] {
-	--zg-brand: #0F766E;              /* fixed brand colour (rail accents, focus) — same in both themes */
+	--zg-brand: #0D9488;              /* fixed brand colour (rail accents, focus) — same in both themes */
 	--zg-brand-rgb: 41, 82, 227;
 	--zg-on-primary: #FFFFFF;
 	--zg-danger-solid: #DF1B41;

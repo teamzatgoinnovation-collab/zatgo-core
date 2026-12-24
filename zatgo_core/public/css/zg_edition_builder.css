@@ -67,8 +67,8 @@
 	min-height: 28px;
 }
 .zg-eb__chip[aria-pressed="true"] {
-	background: var(--primary, #0F766E);
-	border-color: var(--primary, #0F766E);
+	background: var(--primary, #0D9488);
+	border-color: var(--primary, #0D9488);
 	color: var(--neutral, #fff);
 }
 .zg-eb__items {
@@ -91,8 +91,8 @@
 	padding: var(--padding-sm, 8px) var(--padding-md, 12px);
 }
 .zg-eb__item[aria-current="true"] {
-	border-color: var(--primary, #0F766E);
-	box-shadow: 0 0 0 1px var(--primary, #0F766E);
+	border-color: var(--primary, #0D9488);
+	box-shadow: 0 0 0 1px var(--primary, #0D9488);
 }
 .zg-eb__item-name {
 	font-weight: 600;
