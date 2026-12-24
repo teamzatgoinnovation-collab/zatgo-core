@@ -73,3 +73,19 @@
 		grid-column: -3 / -1;
 	}
 }
+
+/* Phones: one column; "span 2" items must not create a squeezed implicit second column */
+@media (max-width: 700px) {
+	.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body > .form-column > form > .frappe-control {
+		grid-column: 1 / -1 !important;
+	}
+	.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body > .form-column > form > .frappe-control::before {
+		display: none;
+	}
+	.std-form-layout .form-section.card-section:not(.form-in-grid *) > .section-body {
+		clip-path: none;
+	}
+}
