@@ -75,9 +75,11 @@
 		"click",
 		(e) => {
 			if (closing) return;
-			const btn = e.target.closest && e.target.closest(".body-sidebar .section-item > .standard-sidebar-item .drop-icon");
+			// The whole header row toggles the section (its name as much as the arrow), so listen on the row.
+			const row = e.target.closest && e.target.closest(".body-sidebar .section-item > .standard-sidebar-item");
+			const btn = row && row.querySelector(".drop-icon");
 			if (!btn || btn.dataset.state !== "closed") return; // only an opening click
-			const section = btn.closest(".section-item");
+			const section = row.closest(".section-item");
 			setTimeout(() => {
 				try {
 					closing = true;
