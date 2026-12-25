@@ -71,22 +71,26 @@
 (function () {
 	if (!window.frappe || !window.$) return;
 	let closing = false;
+	// A section that was never toggled has no saved state (it starts open), so judge it by its list: hidden = closed.
+	const isClosed = (section) => {
+		const list = section.querySelector(":scope > .sidebar-child-item");
+		return !list || list.classList.contains("hidden");
+	};
 	document.addEventListener(
 		"click",
 		(e) => {
 			if (closing) return;
 			// The whole header row toggles the section (its name as much as the arrow), so listen on the row.
 			const row = e.target.closest && e.target.closest(".body-sidebar .section-item > .standard-sidebar-item");
-			const btn = row && row.querySelector(".drop-icon");
-			if (!btn || btn.dataset.state !== "closed") return; // only an opening click
-			const section = row.closest(".section-item");
+			const section = row && row.closest(".section-item");
+			if (!section || !row.querySelector(".drop-icon") || !isClosed(section)) return; // only an opening click
 			setTimeout(() => {
 				try {
 					closing = true;
 					Array.from(section.parentElement.children).forEach((other) => {
-						if (other === section || !other.classList.contains("section-item")) return;
+						if (other === section || !other.classList.contains("section-item") || isClosed(other)) return;
 						const toggle = other.querySelector(":scope > .standard-sidebar-item .drop-icon");
-						if (toggle && toggle.dataset.state === "opened") toggle.click();
+						if (toggle) toggle.click();
 					});
 				} finally {
 					closing = false;
