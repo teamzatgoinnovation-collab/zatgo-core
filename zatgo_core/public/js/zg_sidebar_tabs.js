@@ -64,3 +64,33 @@
 	if (frappe.router && frappe.router.on) frappe.router.on("change", () => later());
 	later();
 })();
+
+// Accordion: opening a sidebar section (POS, Items & Pricing, Setup, Reports ...) closes the other sections at the
+// same level, so the list stays short. Closing a section, or opening one that is already open, changes nothing else.
+// Frappe toggles the section itself; the siblings are closed by clicking their own toggle, a tick later.
+(function () {
+	if (!window.frappe || !window.$) return;
+	let closing = false;
+	document.addEventListener(
+		"click",
+		(e) => {
+			if (closing) return;
+			const btn = e.target.closest && e.target.closest(".body-sidebar .section-item > .standard-sidebar-item .drop-icon");
+			if (!btn || btn.dataset.state !== "closed") return; // only an opening click
+			const section = btn.closest(".section-item");
+			setTimeout(() => {
+				try {
+					closing = true;
+					Array.from(section.parentElement.children).forEach((other) => {
+						if (other === section || !other.classList.contains("section-item")) return;
+						const toggle = other.querySelector(":scope > .standard-sidebar-item .drop-icon");
+						if (toggle && toggle.dataset.state === "opened") toggle.click();
+					});
+				} finally {
+					closing = false;
+				}
+			}, 0);
+		},
+		true
+	);
+})();
