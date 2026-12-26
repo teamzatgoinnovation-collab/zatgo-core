@@ -134,9 +134,19 @@ def personas() -> list[dict[str, Any]]:
     return out
 
 
+SCREEN_LABELS = {
+    "Sales User": "Sales (customers, orders, invoices)",
+    "Sales Manager": "Sales manager (extra reports and settings)",
+    "Purchase User": "Purchases (suppliers, orders, bills)",
+    "Stock User": "Stock and items",
+    "Accounts User": "Accounts (payments, journals, ledgers)",
+    "ZatGo Accounts & Inventory": "ZatGo ERP workspace (everyday accounts and stock)",
+}
+
+
 def screens() -> list[dict[str, Any]]:
-    """The switches of the "Screens" step: one per assignable role, with the ZatGo ERP links it opens (see preview)."""
-    return [{"role": r, "label": _(r)} for r in sorted(ASSIGNABLE_ROLES)]
+    """The switches of the "Screens" step: one per assignable role, in plain words (preview shows what each opens)."""
+    return [{"role": r, "label": _(SCREEN_LABELS.get(r, r))} for r in sorted(ASSIGNABLE_ROLES, key=lambda r: SCREEN_LABELS.get(r, r))]
 
 
 def _can_open(roles: set[str], item: dict[str, Any]) -> bool:

@@ -17,7 +17,7 @@ The **ZatGo Settings** workspace (Apps screen) is the landing page: ten sections
 | Accounting | Accounts Settings, Mode of Payment (+ allowed accounts), Fiscal Year, Currency Exchange Settings | Company Settings (default tax template, accounts, warehouse per company) |
 | Print | Print Settings, Print Format, Letter Head | print format per user (in Sales Invoice Naming Settings) |
 | Tax and Compliance | Sales / Purchase Taxes and Charges Template, Item Tax Template, Tax Category | ZATCA Phase 1 QR is automatic (`services/zatca_qr.py`); the seller VAT number is the Company's |
-| Users and Access | User, Role, Role Permissions Manager, User Permission, Role Profile | Van Sale Profile (per-user van rules) |
+| Users and Access | User, Role, Role Permissions Manager, User Permission, Role Profile | Users & Access page (`users_access.md`), Van Sale Profile (per-user van rules) |
 | Advanced | Error Log, Scheduled Job Log | Integration Settings, ZatGo Notification Settings, Application Settings, Duplicate Prevention Settings, Audit Log |
 
 Who sees the page: System Manager, ZatGo Application Admin and ZatGo Company Admin. Inside it, each link shows only to users who may open it.
