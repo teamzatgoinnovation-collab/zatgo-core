@@ -17,6 +17,9 @@ ROLES = {
     # Owns the "ZatGo ERP" workspace and the rights its links need (setup/ensure_erp_perms.py). Same string as
     # services/erp_workspace.ROLE (kept import-free so the workspace generator script can run without bench).
     "ACCOUNTS_INVENTORY": "ZatGo Accounts & Inventory",
+    # The client's own administrator of people: opens the Users & Access page (services/access_admin.py) and can give the
+    # ready-made roles to other people, never anything stronger. Granted by a System Manager only.
+    "ACCESS_MANAGER": "ZatGo Access Manager",
 }
 
 # Which roles may write which settings categories.

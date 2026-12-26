@@ -17,6 +17,8 @@ from typing import Iterable
 import frappe
 
 PROFILES: dict[str, tuple[str, ...]] = {
+    # Everyday accounting and stock in the ZatGo ERP workspace (its own rights; services/erp_workspace.py).
+    "ZatGo ERP User": ("ZatGo Accounts & Inventory",),
     "ZatGo Sales User": ("Sales User",),
     "ZatGo Sales Manager": ("Sales Manager", "Sales User"),
     "ZatGo Purchase User": ("Purchase User",),
@@ -61,20 +63,18 @@ def restrict_user(
     customers: Iterable[str] = (),
 ) -> list[str]:
     """Add User Permissions (apply to all DocTypes) so `user` sees only these records. Idempotent; existing
-    permissions are kept. Only a System Manager (or the bench) may do this. Returns the User Permissions created."""
+    permissions are kept. Only a System Manager (or the bench) may do this. Returns the User Permissions created.
+    The Users & Access page does the same through permissions/user_limits.py, which can also replace the selection."""
+    from zatgo_core.permissions import user_limits
+
     if frappe.session.user != "Administrator" and "System Manager" not in frappe.get_roles():
         frappe.throw("Only a System Manager can restrict users.", frappe.PermissionError)
     if not frappe.db.exists("User", user):
         frappe.throw(f"No such user: {user}")
-    made = []
-    for allow, values in (("Company", companies), ("Warehouse", warehouses), ("Item Group", item_groups),
-                          ("Item", items), ("Customer", customers)):
-        for value in values:
-            if not frappe.db.exists(allow, value):
-                frappe.throw(f"No such {allow}: {value}")
-            if frappe.db.exists("User Permission", {"user": user, "allow": allow, "for_value": value}):
-                continue
-            doc = frappe.get_doc({"doctype": "User Permission", "user": user, "allow": allow, "for_value": value,
-                                  "apply_to_all_doctypes": 1}).insert(ignore_permissions=True)
-            made.append(doc.name)
-    return made
+    result = user_limits.apply_limits(
+        user,
+        {"companies": companies, "warehouses": warehouses, "item_groups": item_groups, "items": items,
+         "customers": customers},
+        replace=False,
+    )
+    return result["added"]
