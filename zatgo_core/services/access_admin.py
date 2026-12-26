@@ -226,11 +226,14 @@ def create_person(email: str, first_name: str, persona: str | None = None, roles
     if frappe.db.exists("User", email):
         frappe.throw(_("{0} already exists. Open them from the list to change their access.").format(email))
     chosen = _roles_for(persona, roles)
+    plain = bool(persona) and (roles is None or set(chosen) == set(PERSONA[persona][3]))
+    # Roles go in with the first save: Frappe warns "No Roles Specified" about a user inserted without any.
     doc = frappe.get_doc({"doctype": "User", "email": email, "first_name": first_name.strip(),
                           "last_name": (last_name or "").strip() or None, "user_type": "System User",
-                          "send_welcome_email": cint(send_welcome_email), "enabled": 1})
+                          "send_welcome_email": cint(send_welcome_email), "enabled": 1,
+                          "role_profiles": [{"role_profile": persona}] if plain else [],
+                          "roles": [{"role": r} for r in chosen]})
     doc.insert(ignore_permissions=True)  # the licence gate may refuse here: nothing is half-created
-    _write(doc, chosen, persona if persona and set(chosen) == set(PERSONA[persona][3]) else None)
     return person(email)
 
 

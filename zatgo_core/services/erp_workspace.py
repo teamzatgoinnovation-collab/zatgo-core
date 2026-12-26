@@ -137,6 +137,7 @@ SECTIONS = (
             _dt("Selling", "Selling Settings"),
             _dt("Print", "Print Settings"),
             _dt("System", "System Settings"),
+            {"label": "Users & Access", "link_type": "Page", "link_to": "zg-users-access"},
         ],
     ),
 )

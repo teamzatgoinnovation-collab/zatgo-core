@@ -130,7 +130,7 @@ SPECS: tuple[Spec, ...] = (
                               _d("Print Format per User (A4 / 80mm)", "Sales Invoice Naming Settings"))),
         ("Tax and Compliance", "tax", (_d("Sales Taxes and Charges Template"), _d("Purchase Taxes and Charges Template"),
                                        _d("Item Tax Template"), _d("Tax Category"))),
-        ("Users and Access", "users", (_d("User"), _d("Role"), _p("Role Permissions", "permission-manager"),
+        ("Users and Access", "users", (_p("Users & Access", "zg-users-access"), _d("User"), _d("Role"), _p("Role Permissions", "permission-manager"),
                                        _d("User Permission"), _d("Role Profile"), _d("Van Sale Profile"))),
         ("Advanced", "tool", (_d("Integration Settings"), _d("ZatGo Notification Settings"), _d("Application Settings"),
                               _d("Duplicate Prevention Settings"), _d("Audit Log"), _d("Error Log"),
