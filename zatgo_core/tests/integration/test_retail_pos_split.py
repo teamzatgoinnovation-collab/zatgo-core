@@ -18,6 +18,7 @@ from zatgo_core.services.offline_sale import PaymentPendingError
 from zatgo_core.tests.integration._fixtures import (
     get_or_create_cash_mode_of_payment,
     get_or_create_test_company,
+    pos_cashier_switched_off,
 )
 from zatgo_core.tests.integration.test_industries import IndustryTestBase, _set_industries
 from zatgo_core.tests.integration.test_resto_pos_order_to_payment import (
@@ -191,6 +192,50 @@ class TestRetailPosSplit(_SplitBase):
                 self._sale(code, [{"method": "cash", "amount": 40}, {"method": "card", "amount": 60}])
             ok = self._sale(code, [{"method": "cash", "amount": 100}])  # one payment is not a split
             self.assertEqual(len(ok["data"]["payments"]), 1)
+
+    # The three tests below split a sale over two Cash rows: "more than one row" is all that makes it a split, and (unlike a
+    # bank or card row) it posts on any site, so these run everywhere.
+
+    def test_a_retry_of_a_posted_split_sale_is_answered_after_the_switch_moved(self) -> None:
+        code = self._item()
+        cid = f"sp-{random_string(8)}"
+        pay = [{"method": "cash", "amount": 30}, {"method": "cash", "amount": 70}]
+        first = self._sale(code, pay, cid=cid)
+        self.assertEqual(len(self._pes(cid)), 2)
+        with pos_setting("allow_split_payment", 0):
+            again = self._sale(code, pay, cid=cid)
+            self.assertEqual(again["data"]["invoice"]["id"], first["data"]["invoice"]["id"])
+            self.assertTrue(again["meta"]["idempotent"])
+            with self.assertRaises(frappe.PermissionError):  # a NEW split sale is still refused, as before
+                self._sale(code, pay)
+        self.assertEqual(len(self._pes(cid)), 2)
+
+    def test_a_cashier_without_the_split_switch_cannot_split_but_still_sells(self) -> None:
+        """Taken away for the cashier alone: a 417 (shown, never retried -- a 403 would be re-queued offline), nothing posted."""
+        code = self._item()
+        pay = [{"method": "cash", "amount": 30}, {"method": "cash", "amount": 70}]
+        cid = f"sp-{random_string(8)}"
+        with pos_cashier_switched_off("sell.split_payment"):
+            with self.assertRaises(frappe.ValidationError) as refused:
+                self._sale(code, pay, cid=cid)
+            self.assertNotIsInstance(refused.exception, frappe.PermissionError)
+            self.assertIn("switched off", str(refused.exception))
+            self.assertFalse(frappe.db.exists("Sales Invoice", {"zatgo_client_id": cid}))
+            ok = self._sale(code, [{"method": "cash", "amount": 100}])  # one payment is not a split
+            self.assertEqual(len(ok["data"]["payments"]), 1)
+
+    def test_a_cashier_without_the_card_switch_cannot_pay_part_of_a_split_by_card(self) -> None:
+        if not frappe.db.get_value("Mode of Payment", {"name": "Card", "enabled": 1}):
+            self.skipTest("this site has no Card Mode of Payment")
+        code = self._item()
+        pay = [{"method": "cash", "amount": 30}, {"method": "card", "amount": 70}]
+        cid = f"sp-{random_string(8)}"
+        with pos_cashier_switched_off("sell.card_payment"):
+            with self.assertRaises(frappe.ValidationError) as refused:  # refused before anything is posted, whatever Card's account is
+                self._sale(code, pay, cid=cid)
+            self.assertNotIsInstance(refused.exception, frappe.PermissionError)
+            self.assertIn("switched off", str(refused.exception))
+        self.assertFalse(frappe.db.exists("Sales Invoice", {"zatgo_client_id": cid}))
 
     def test_split_is_never_offline(self) -> None:
         with self.assertRaises(frappe.ValidationError):

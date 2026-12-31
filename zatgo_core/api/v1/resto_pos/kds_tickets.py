@@ -6,6 +6,8 @@ from typing import Any
 
 import frappe
 
+from zatgo_core.services import pos_access
+
 from zatgo_core.api.response import ok
 from zatgo_core.api.validators import require_login
 from zatgo_core.services.erpnext_reads import get_zg, list_zg
@@ -48,6 +50,7 @@ def _map(row: Any) -> dict[str, Any]:
 
 
 @frappe.whitelist()
+@pos_access.gate("kds")
 def list(
     page: int | str = 1,
     page_size: int | str = 50,
@@ -93,11 +96,13 @@ def list(
 
 
 @frappe.whitelist()
+@pos_access.gate("kds")
 def get(name: str) -> dict[str, Any]:
     return get_zg("KDS Ticket", name, map_doc=lambda d: _map(d))
 
 
 @frappe.whitelist()
+@pos_access.gate("kds")
 def advance(name: str) -> dict[str, Any]:
     """Advance ticket: Queued → Preparing → Ready → Served."""
     require_login()
@@ -119,6 +124,7 @@ def advance(name: str) -> dict[str, Any]:
 
 
 @frappe.whitelist()
+@pos_access.gate("kds")
 def recall(name: str) -> dict[str, Any]:
     """Recall one step back (not below Queued)."""
     require_login()
@@ -140,6 +146,7 @@ def recall(name: str) -> dict[str, Any]:
 
 
 @frappe.whitelist()
+@pos_access.gate("kds")
 def bump_station(station: str) -> dict[str, Any]:
     """Mark all Ready tickets at a station as Served."""
     require_login()

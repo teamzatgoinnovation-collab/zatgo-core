@@ -24,7 +24,8 @@ APP_FORMS = {
     "Theme Settings": ["brand_tab", "appearance_tab"],
     "Language Settings": ["general_tab"],
     "MyBis Settings": ["general_tab"],
-    "ZatGo POS Settings": ["general_tab", "payments_tab", "receipt_tab", "offline_tab"],
+    # `pages_tab` is the "Modules & Features" tab (it was the Pages tab: the fieldname stayed so deep links keep working).
+    "ZatGo POS Settings": ["general_tab", "payments_tab", "receipt_tab", "offline_tab", "pages_tab"],
 }
 
 

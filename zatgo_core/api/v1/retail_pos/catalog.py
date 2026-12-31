@@ -6,6 +6,8 @@ from typing import Any
 
 import frappe
 
+from zatgo_core.services import pos_access
+
 from zatgo_core.services.erpnext_reads import get_item, list_items
 
 
@@ -26,6 +28,7 @@ def get(name: str) -> dict[str, Any]:
 
 
 @frappe.whitelist(methods=["POST"])
+@pos_access.gate("catalog")
 def upsert(
     item_code: str | None = None,
     item_name: str | None = None,
@@ -41,6 +44,7 @@ def upsert(
 
 
 @frappe.whitelist(methods=["POST"])
+@pos_access.gate("catalog")
 def disable(item_code: str) -> dict[str, Any]:
     from zatgo_core.services import resto_pos_admin_service as svc
 

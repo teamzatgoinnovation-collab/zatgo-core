@@ -7,6 +7,7 @@ from typing import Any
 import frappe
 
 from zatgo_core.services import resto_pos_service as svc
+from zatgo_core.services import pos_access
 
 
 @frappe.whitelist()
@@ -15,6 +16,7 @@ def modes() -> dict[str, Any]:
 
 
 @frappe.whitelist(methods=["POST"])
+@pos_access.gate("billing", "orders", "floor")
 def mark_billing(order_id: str) -> dict[str, Any]:
     return svc.mark_billing(order_id)
 

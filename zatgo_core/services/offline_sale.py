@@ -33,6 +33,7 @@ PRICE = "Price changed"
 TOTAL = "Total differs"
 STOCK = "Negative stock"
 DISCOUNT = "Discount over cap"
+SWITCHED_OFF = "Switched off"
 
 
 class PaymentPendingError(frappe.ValidationError):
@@ -180,8 +181,12 @@ def collect_issues(
     *,
     discount_message: str | None,
     price_notes: list[str],
+    switched_off: list[str] | None = None,
 ) -> list[tuple[str, str]]:
-    """Everything about this late sale a manager should look at, as (kind, detail). Called once the invoice is posted."""
+    """Everything about this late sale a manager should look at, as (kind, detail). Called once the invoice is posted.
+
+    `switched_off`: Modules & Features keys (ZatGo POS Settings) the sale used although they were switched off for the cashier.
+    The server cannot tell a real offline sale from a claimed one, so it posts it -- and puts that up for review."""
     issues: list[tuple[str, str]] = []
     delay = now_datetime() - sale.sale_time
     if delay > dt.timedelta(hours=LATE_HOURS):
@@ -199,6 +204,15 @@ def collect_issues(
         issues.append((STOCK, "; ".join(negative)))
     if discount_message:
         issues.append((DISCOUNT, discount_message))
+    if switched_off:
+        from zatgo_core.services import pos_access
+
+        # The site itself having discounts off is already said by the DISCOUNT line: one cause, one line.
+        site_refused_discount = bool(discount_message) and not pos_settings.discount_policy()[0]
+        keys = [key for key in switched_off if key in pos_access.CATALOG and not (key == "sell.discount" and site_refused_discount)]
+        if keys:
+            names = ", ".join(pos_access.CATALOG[key][1] for key in keys)
+            issues.append((SWITCHED_OFF, f"{frappe.session.user} used {names}, which is switched off for them."))
     return issues
 
 

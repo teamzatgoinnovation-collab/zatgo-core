@@ -18,6 +18,7 @@ from zatgo_core.services.erpnext_reads import list_items
 from zatgo_core.tests.integration._fixtures import (
     get_or_create_cash_mode_of_payment,
     get_or_create_test_company,
+    pos_cashier_switched_off,
 )
 from zatgo_core.tests.integration.test_industries import IndustryTestBase
 from zatgo_core.tests.integration.test_resto_pos_order_to_payment import (
@@ -249,6 +250,90 @@ class TestOfflineSale(IndustryTestBase):
         _put("allow_discounts", 0)
         with self.assertRaises(frappe.ValidationError):
             self._sale(self._item(), discount_type="percent", discount_value=5)
+
+    # -- ZatGo POS Settings -> Modules & Features: what is switched off for this cashier ---------------------
+
+    def test_an_online_sale_using_a_feature_switched_off_for_the_cashier_is_refused_as_a_417(self) -> None:
+        """A 417 (shown), never a 403: the POS app takes a 403 for a lost login and would re-queue the sale as an offline one."""
+        code = self._item()
+        cid = f"off-{random_string(8)}"
+        with pos_cashier_switched_off("sell.discount"):
+            with self.assertRaises(frappe.ValidationError) as refused:
+                self._sale(code, cid=cid, discount_type="percent", discount_value=5)
+            self.assertNotIsInstance(refused.exception, frappe.PermissionError)
+            self.assertIn("switched off", str(refused.exception))
+            self.assertTrue(self._sale(code)["success"], "a sale that does not use the feature is untouched")
+        self.assertFalse(frappe.db.exists("Sales Invoice", {"zatgo_client_id": cid}))
+
+    def test_an_offline_sale_that_used_a_switched_off_feature_is_posted_and_listed_for_review(self) -> None:
+        """The customer has paid and the server cannot tell a real offline sale from a claimed one: it is posted, and the
+        manager is told which switch it went past."""
+        code = self._item()
+        cid = f"off-{random_string(8)}"
+        with pos_cashier_switched_off("sell.discount"):
+            res = self._offline(code, cid=cid, discount_type="percent", discount_value=5)
+        self.assertTrue(res["success"], res.get("error"))
+        self.assertEqual(frappe.db.get_value("Sales Invoice", res["data"]["invoice"]["id"], "docstatus"), 1)
+        issue = self._issue(cid)
+        self.assertIsNotNone(issue)
+        self.assertIn(offline_sale.SWITCHED_OFF, issue.issue_kinds)
+        self.assertIn("Discount", issue.detail)
+        self.assertTrue(res["meta"]["offline"]["review"])
+        self.assertIn(offline_sale.SWITCHED_OFF, [i["kind"] for i in res["meta"]["offline"]["issues"]])
+
+    def test_a_replay_of_an_offline_sale_is_answered_after_a_switch_moved_and_opens_no_second_entry(self) -> None:
+        code = self._item()
+        cid = f"off-{random_string(8)}"
+        first = self._offline(code, cid=cid, discount_type="percent", discount_value=5)
+        self.assertIsNone(self._issue(cid), "nothing was switched off when it was first sent")
+        with pos_cashier_switched_off("sell.discount"):
+            again = self._offline(code, cid=cid, discount_type="percent", discount_value=5)
+        self.assertEqual(first["data"]["invoice"]["id"], again["data"]["invoice"]["id"])
+        self.assertEqual(frappe.db.count("Offline Sale Issue", {"client_id": cid}), 0)
+
+    def test_a_retry_of_a_posted_sale_is_answered_after_the_site_discount_switch_moved(self) -> None:
+        """The site switch moving between the first request and its retry (a lost response) must not refuse the retry."""
+        code = self._item()
+        cid = f"off-{random_string(8)}"
+        first = self._sale(code, cid=cid, discount_type="percent", discount_value=5)
+        _put("allow_discounts", 0)
+        again = self._sale(code, cid=cid, discount_type="percent", discount_value=5)
+        self.assertEqual(first["data"]["invoice"]["id"], again["data"]["invoice"]["id"])
+        self.assertTrue(again["meta"]["idempotent"])
+        with self.assertRaises(frappe.ValidationError):  # a NEW discounted sale is still refused, with the site's wording
+            self._sale(code, discount_type="percent", discount_value=5)
+
+    def test_a_discount_value_without_a_type_is_no_discount_and_is_not_refused(self) -> None:
+        """Only a discount that is really applied needs the switch: a value sent along with no type changes nothing on the invoice
+        (and opens no review line when the sale was made offline)."""
+        code = self._item()
+        with pos_cashier_switched_off("sell.discount"):
+            res = self._sale(code, discount_value=5)
+            self.assertTrue(res["success"], res.get("error"))
+            self.assertEqual(flt(frappe.db.get_value("Sales Invoice", res["data"]["invoice"]["id"], "discount_amount")), 0)
+            cid = f"off-{random_string(8)}"
+            self._offline(code, cid=cid, discount_value=5)
+            self.assertIsNone(self._issue(cid))
+
+    def test_a_discount_the_site_has_switched_off_gets_one_review_line_when_sold_offline(self) -> None:
+        """One cause, one line: the site refusing discounts is already said by the discount line, not again as 'switched off'."""
+        _put("allow_discounts", 0)
+        code = self._item()
+        cid = f"off-{random_string(8)}"
+        self._offline(code, cid=cid, discount_type="percent", discount_value=5)
+        kinds = self._issue(cid).issue_kinds
+        self.assertIn(offline_sale.DISCOUNT, kinds)
+        self.assertNotIn(offline_sale.SWITCHED_OFF, kinds)
+
+    def test_a_cashier_switch_and_a_discount_over_the_cap_are_two_causes_and_two_lines(self) -> None:
+        _put("max_discount_percent", 10)
+        code = self._item()
+        cid = f"off-{random_string(8)}"
+        with pos_cashier_switched_off("sell.discount"):
+            self._offline(code, cid=cid, discount_type="percent", discount_value=20)
+        kinds = self._issue(cid).issue_kinds
+        self.assertIn(offline_sale.DISCOUNT, kinds)
+        self.assertIn(offline_sale.SWITCHED_OFF, kinds)
 
     def test_an_item_disabled_meanwhile_cannot_be_posted_and_is_refused_with_its_reason(self) -> None:
         code = self._item()

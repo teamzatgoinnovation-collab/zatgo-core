@@ -14,6 +14,8 @@ from zatgo_core.services import retail_pos_service as svc
 from zatgo_core.tests.integration._fixtures import (
     get_or_create_cash_mode_of_payment,
     get_or_create_test_company,
+    pos_cashier_switched_off,
+    pos_setting,
 )
 from zatgo_core.tests.integration.test_industries import IndustryTestBase, _set_industries
 from zatgo_core.tests.integration.test_resto_pos_order_to_payment import (
@@ -114,6 +116,115 @@ class TestRetailPosCredit(IndustryTestBase):
         with credit_switch(False):
             with self.assertRaises(frappe.PermissionError):
                 self._sale(self._item(), customer_id=self._customer())
+
+    def test_a_retry_of_a_posted_credit_sale_is_answered_after_the_switch_moved(self) -> None:
+        """The switch moving between a sale and its retry (a lost response) must not refuse the retry; a NEW credit sale is."""
+        with credit_switch():
+            code, cust = self._item(), self._customer()
+            cid = f"cr-{random_string(8)}"
+            first = self._sale(code, customer_id=cust, cid=cid)
+        # credit_switch put the site switch back to off
+        again = self._sale(code, customer_id=cust, cid=cid)
+        self.assertEqual(again["data"]["invoice"]["id"], first["data"]["invoice"]["id"])
+        self.assertTrue(again["meta"]["idempotent"])
+        with self.assertRaises(frappe.PermissionError):
+            self._sale(code, customer_id=cust)
+
+    def test_a_cashier_without_the_credit_switch_cannot_sell_on_credit(self) -> None:
+        """Modules & Features -> Credit sales, taken away for this cashier: a 417 (shown), never the 403 the POS app would retry."""
+        with credit_switch():
+            code, cust = self._item(), self._customer()
+            cid = f"cr-{random_string(8)}"
+            with pos_cashier_switched_off("sell.credit_sale"):
+                with self.assertRaises(frappe.ValidationError) as refused:
+                    self._sale(code, customer_id=cust, cid=cid)
+                self.assertNotIsInstance(refused.exception, frappe.PermissionError)
+                self.assertIn("switched off", str(refused.exception))
+            self.assertFalse(frappe.db.exists("Sales Invoice", {"zatgo_client_id": cid}))
+
+    def test_collecting_by_card_needs_the_card_switch_but_cash_does_not(self) -> None:
+        """Collecting on an open invoice is a payment like any other: card / bank / wallet follow the card switch."""
+        with credit_switch():
+            out = self._sale(self._item(), customer_id=self._customer())
+            si_name = out["data"]["invoice"]["id"]
+            cid = f"col-{random_string(8)}"
+            with pos_cashier_switched_off("sell.card_payment"):
+                with self.assertRaises(frappe.ValidationError) as refused:
+                    svc.collect_payment(si_name, "card", cid, amount=3)
+                self.assertNotIsInstance(refused.exception, frappe.PermissionError)
+                self.assertIn("switched off", str(refused.exception))
+                self.assertEqual(frappe.db.count("Payment Entry", {"zatgo_client_id": cid}), 0)
+                cash = svc.collect_payment(si_name, "cash", f"col-{random_string(8)}", amount=3)
+                self.assertAlmostEqual(flt(cash["data"]["payment"]["amount"]), 3, 2)
+
+    # -- a retry is answered from what is posted, but a payment it never made is new money --------------------------------
+
+    def _payments_of(self, cid: str) -> int:
+        return frappe.db.count("Payment Entry", {"zatgo_client_id": ["like", f"{cid}%"]})
+
+    def test_a_replay_of_an_unpaid_credit_sale_cannot_post_a_card_payment_the_cashier_may_not_take(self) -> None:
+        """The same client_id and basket, now 'paid by card': nothing was paid by the first request, so this would be a NEW card
+        payment -- it passes the card switch like any sale. (A retry that only repeats what is posted is answered, see above.)"""
+        with credit_switch():
+            code, cust = self._item(), self._customer()
+            if not svc.resolve_mode("card", self.company):
+                self.skipTest("this site has no Card mode of payment")
+            cid = f"cr-{random_string(8)}"
+            first = self._sale(code, customer_id=cust, cid=cid)
+            si_name = first["data"]["invoice"]["id"]
+            outstanding = flt(frappe.db.get_value("Sales Invoice", si_name, "outstanding_amount"))
+            self.assertGreater(outstanding, 0)
+            with pos_cashier_switched_off("sell.card_payment"):
+                with self.assertRaises(frappe.ValidationError) as refused:
+                    self._sale(code, method="card", cid=cid)
+                self.assertNotIsInstance(refused.exception, frappe.PermissionError)
+                self.assertIn("switched off", str(refused.exception))
+                with self.assertRaises(frappe.ValidationError):  # the same by way of a credit sale paid part by card
+                    self._sale(code, customer_id=cust, cid=cid, paid_now=3, paid_method="card")
+            self.assertEqual(self._payments_of(cid), 0)
+            self.assertEqual(flt(frappe.db.get_value("Sales Invoice", si_name, "outstanding_amount")), outstanding)
+
+    def test_a_replay_of_an_unpaid_credit_sale_cannot_add_a_split_payment_the_site_has_switched_off(self) -> None:
+        with credit_switch():
+            code, cust = self._item(), self._customer()
+            cid = f"cr-{random_string(8)}"
+            self._sale(code, customer_id=cust, cid=cid)
+            two_cash = [{"method": "cash", "amount": 10}, {"method": "cash", "amount": 10}]
+            with pos_setting("allow_split_payment", 0):
+                with self.assertRaises(frappe.PermissionError):
+                    self._sale(code, cid=cid, payments=two_cash)
+            self.assertEqual(self._payments_of(cid), 0)
+            with pos_cashier_switched_off("sell.split_payment"):
+                with self.assertRaises(frappe.ValidationError) as refused:
+                    self._sale(code, cid=cid, payments=two_cash)
+                self.assertNotIsInstance(refused.exception, frappe.PermissionError)
+            self.assertEqual(self._payments_of(cid), 0)
+
+    def test_a_replay_of_an_unpaid_credit_sale_may_still_be_settled_by_cash(self) -> None:
+        """Cash has no switch (collecting by cash never did): the replay takes the payment as it always did."""
+        with credit_switch():
+            code, cust = self._item(), self._customer()
+            cid = f"cr-{random_string(8)}"
+            first = self._sale(code, customer_id=cust, cid=cid)
+            with pos_cashier_switched_off("sell.card_payment", "sell.split_payment"):
+                paid = self._sale(code, method="cash", cid=cid)
+            self.assertEqual(paid["data"]["invoice"]["id"], first["data"]["invoice"]["id"])
+            self.assertEqual(self._payments_of(cid), 1)
+
+    def test_a_retry_of_a_part_paid_sale_cannot_add_a_card_payment_the_cashier_may_not_take(self) -> None:
+        """The first request posted the invoice and its first payment: the retry answers that one, and the second -- new -- is held
+        to the card switch like any payment."""
+        with credit_switch():
+            code, cust = self._item(), self._customer()
+            if not svc.resolve_mode("card", self.company):
+                self.skipTest("this site has no Card mode of payment")
+            cid = f"cr-{random_string(8)}"
+            self._sale(code, customer_id=cust, cid=cid, paid_now=5, paid_method="cash")  # credit, 5 paid in cash
+            self.assertEqual(self._payments_of(cid), 1)
+            with pos_cashier_switched_off("sell.card_payment"):
+                with self.assertRaises(frappe.ValidationError):
+                    self._sale(code, cid=cid, payments=[{"method": "cash", "amount": 5}, {"method": "card", "amount": 15}])
+            self.assertEqual(self._payments_of(cid), 1, "the refused retry posted nothing")
 
     def test_credit_needs_a_named_existing_customer(self) -> None:
         with credit_switch():
