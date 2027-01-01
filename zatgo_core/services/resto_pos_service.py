@@ -697,6 +697,12 @@ def pay(
         else:
             pe = get_payment_entry("Sales Invoice", si.name)
             pe.mode_of_payment = mop
+            # ERPNext's own paid_to is the company's default *bank* ledger whatever the mode: cash then lands in a Bank
+            # account and submit refuses it (reference no. / date). Debit the mode's own account, like the counter POS.
+            from zatgo_core.services.retail_pos_service import _set_bank_reference, _set_paid_to
+
+            _set_paid_to(pe, mop, si.company)
+            _set_bank_reference(pe, si)
             pe.zatgo_client_id = pay_cid
             pe, _pe_created = insert_idempotent(pe, doctype="Payment Entry", client_id=pay_cid)
             if int(pe.docstatus or 0) != 1:
