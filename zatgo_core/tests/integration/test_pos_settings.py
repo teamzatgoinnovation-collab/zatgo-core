@@ -84,20 +84,40 @@ class TestPOSSettings(IntegrationTestCase):
         frappe.clear_document_cache(pos_settings.SETTINGS, pos_settings.SETTINGS)
 
     def test_only_the_pos_screen_by_default_and_pages_follow_the_switches(self) -> None:
-        fields = [f"page_{k}" for k in pos_settings.PAGE_KEYS]
-        for field in fields:
-            frappe.db.sql("delete from tabSingles where doctype = %s and field = %s", (pos_settings.SETTINGS, field))
-        frappe.clear_document_cache(pos_settings.SETTINGS, pos_settings.SETTINGS)
-        # nothing stored: every page is off
-        self.assertEqual(pos_settings.effective()["pages"], {k: 0 for k in pos_settings.PAGE_KEYS})
-        doc = frappe.get_doc(pos_settings.SETTINGS)
-        doc.page_reports, doc.page_dashboard = 1, 1
-        doc.save()
-        got = pos_settings.effective()["pages"]
-        self.assertEqual({k for k, v in got.items() if v}, {"reports", "dashboard"})
-        for field in fields:
-            frappe.db.sql("delete from tabSingles where doctype = %s and field = %s", (pos_settings.SETTINGS, field))
-        frappe.clear_document_cache(pos_settings.SETTINGS, pos_settings.SETTINGS)
+        from zatgo_core.services import pos_access
+        from zatgo_core.setup.ensure_pos_access import ensure_pos_access
+        from zatgo_core.tests.integration._fixtures import pos_settings_guard
+
+        def reset() -> None:
+            """Nothing stored for the pages: no rows (a form save would put them back, so they go by SQL), no legacy ticks."""
+            frappe.db.sql(
+                f"delete from `tab{pos_access.ROW_DOCTYPE}` where parent = %s and parenttype = %s",
+                (pos_settings.SETTINGS, pos_settings.SETTINGS),
+            )
+            for k in pos_settings.PAGE_KEYS:
+                frappe.db.sql(
+                    "delete from tabSingles where doctype = %s and field = %s", (pos_settings.SETTINGS, f"page_{k}")
+                )
+            frappe.clear_document_cache(pos_settings.SETTINGS, pos_settings.SETTINGS)
+
+        with pos_settings_guard():
+            reset()
+            # nothing stored (no rows, no legacy tick): every page is off, and seeding keeps it that way
+            self.assertEqual(pos_settings.effective()["pages"], {k: 0 for k in pos_settings.PAGE_KEYS})
+            ensure_pos_access()
+            frappe.clear_document_cache(pos_settings.SETTINGS, pos_settings.SETTINGS)
+            self.assertEqual(pos_settings.effective()["pages"], {k: 0 for k in pos_settings.PAGE_KEYS})
+            doc = frappe.get_doc(pos_settings.SETTINGS, pos_settings.SETTINGS)
+            for row in doc.access:
+                if row.access_key in ("reports", "dashboard"):
+                    row.enabled = 1
+            doc.save()
+            got = pos_settings.effective()["pages"]
+            self.assertEqual({k for k, v in got.items() if v}, {"reports", "dashboard"})
+            self.assertEqual(
+                {k for k, v in pos_settings.effective()["access"]["modules"].items() if v} - {"customers"},
+                {"reports", "dashboard"},
+            )
 
     def test_restaurant_sites_keep_their_pages_on_upgrade(self) -> None:
         from unittest.mock import patch
@@ -111,18 +131,32 @@ class TestPOSSettings(IntegrationTestCase):
                 frappe.db.sql("delete from tabSingles where doctype = %s and field = %s", (pos_settings.SETTINGS, field))
             frappe.clear_document_cache(pos_settings.SETTINGS, pos_settings.SETTINGS)
 
+        def seeded() -> dict:
+            """What a migrate gives the site: the page rows seeded from the legacy ticks."""
+            from zatgo_core.setup.ensure_pos_access import ensure_pos_access
+
+            # Delete the rows directly: saving the form would store the hidden page_<key> ticks (as 0) first.
+            frappe.db.delete("POS Access", {"parent": pos_settings.SETTINGS})
+            frappe.clear_document_cache(pos_settings.SETTINGS, pos_settings.SETTINGS)
+            ensure_pos_access()
+            frappe.clear_document_cache(pos_settings.SETTINGS, pos_settings.SETTINGS)
+            return pos_settings.effective()["pages"]
+
         clear()
         with patch("zatgo_core.industries.gate.is_enabled", return_value=False):
             p.execute()
-        self.assertEqual(sum(pos_settings.effective()["pages"].values()), 0)  # not a restaurant site: POS only
+        self.assertEqual(sum(seeded().values()), 0)  # not a restaurant site: POS only
+        clear()  # seeding saved the form (stored 0s); the patch runs before that on a real upgrade
         with patch("zatgo_core.industries.gate.is_enabled", return_value=True):
             p.execute()
-        self.assertEqual(sum(pos_settings.effective()["pages"].values()), len(fields))  # restaurant site: all kept
+        self.assertEqual(sum(seeded().values()), len(fields))  # restaurant site: all kept
         frappe.db.set_single_value(pos_settings.SETTINGS, "page_reports", 0)  # the admin's own later choice
         frappe.clear_document_cache(pos_settings.SETTINGS, pos_settings.SETTINGS)
         with patch("zatgo_core.industries.gate.is_enabled", return_value=True):
             p.execute()
-        self.assertEqual(pos_settings.effective()["pages"]["reports"], 0)  # a stored choice is never overwritten
+        self.assertEqual(seeded()["reports"], 0)  # a stored choice is never overwritten
+        clear()
+        seeded()
         clear()
 
     def test_prices_and_tax_mode(self) -> None:
@@ -181,6 +215,15 @@ class TestPOSSettings(IntegrationTestCase):
         doc.reload()
         doc.print_copies = 0
         self.assertRaises(frappe.ValidationError, doc.save)
+
+    def test_a_partly_stored_single_can_still_be_saved(self) -> None:
+        """Settings that were only partly stored (e.g. by the Pages patch) save fine: an unset Receipt Copies is the field's
+        default 1, not 'must be at least 1'."""
+        frappe.db.sql("delete from tabSingles where doctype = %s and field = 'print_copies'", pos_settings.SETTINGS)
+        frappe.clear_document_cache(pos_settings.SETTINGS, pos_settings.SETTINGS)
+        frappe.get_doc(pos_settings.SETTINGS, pos_settings.SETTINGS).save()
+        stored = frappe.db.sql("select value from tabSingles where doctype = %s and field = 'print_copies'", pos_settings.SETTINGS)
+        self.assertEqual(int(stored[0][0]), 1)
 
     def test_off_refuses_the_settings_api(self) -> None:
         frappe.db.set_single_value(SETTINGS, "enable_zatgo_pos", 0)

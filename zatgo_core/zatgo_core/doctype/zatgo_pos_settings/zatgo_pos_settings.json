@@ -58,7 +58,9 @@
     "page_delivery",
     "page_inventory",
     "page_reports",
-    "pages_help"
+    "pages_help",
+    "access",
+    "config_version"
   ],
   "fields": [
     {
@@ -310,78 +312,101 @@
     {
       "fieldname": "pages_tab",
       "fieldtype": "Tab Break",
-      "label": "Pages"
+      "label": "Modules & Features"
     },
     {
       "fieldname": "pages_section",
       "fieldtype": "Section Break",
-      "label": "Pages shown in the POS app"
+      "label": "Modules & Features"
     },
     {
       "fieldname": "page_dashboard",
       "fieldtype": "Check",
       "label": "Dashboard",
-      "default": "0"
+      "default": "0",
+      "hidden": 1
     },
     {
       "fieldname": "page_orders",
       "fieldtype": "Check",
       "label": "Orders",
-      "default": "0"
+      "default": "0",
+      "hidden": 1
     },
     {
       "fieldname": "page_floor",
       "fieldtype": "Check",
       "label": "Floor (tables)",
-      "default": "0"
+      "default": "0",
+      "hidden": 1
     },
     {
       "fieldname": "page_kds",
       "fieldtype": "Check",
       "label": "Kitchen display",
-      "default": "0"
+      "default": "0",
+      "hidden": 1
     },
     {
       "fieldname": "page_catalog",
       "fieldtype": "Check",
       "label": "Menu / Catalog",
-      "default": "0"
+      "default": "0",
+      "hidden": 1
     },
     {
       "fieldname": "page_billing",
       "fieldtype": "Check",
       "label": "Billing",
-      "default": "0"
+      "default": "0",
+      "hidden": 1
     },
     {
       "fieldname": "page_delivery",
       "fieldtype": "Check",
       "label": "Couriers (delivery)",
-      "default": "0"
+      "default": "0",
+      "hidden": 1
     },
     {
       "fieldname": "page_inventory",
       "fieldtype": "Check",
       "label": "Inventory",
-      "default": "0"
+      "default": "0",
+      "hidden": 1
     },
     {
       "fieldname": "page_reports",
       "fieldtype": "Check",
       "label": "Reports",
-      "default": "0"
+      "default": "0",
+      "hidden": 1
     },
     {
       "fieldname": "pages_help",
       "fieldtype": "HTML",
-      "options": "The POS screen is always on. Every other page stays hidden until it is ticked here; when only the POS screen is left, the app shows no sidebar. Restaurant pages (Floor, Orders, Kitchen, Billing) also need the Restaurant industry."
+      "options": "<p class=\"text-muted small\">What the POS app offers on this site — one row per screen or button, except discount, price change, split payment and credit sales, which follow the settings named below; \"Where in the app\" shows what each row controls. Unticked entries disappear from the app. The server also refuses the calls of an unticked screen (see the table in docs/pos_access.md for the few that stay open), and card payment in a sale; discount, credit sales, split payment and price change follow the General (Discounts, Counter Screen) and Payments tabs. Price change, holding a sale, printing, couriers and the restaurant counter's own discount / split / card switches are hidden in the app only, and a sale made offline is always posted (then listed for review). The POS screen itself is always on; when only it is left the app shows no sidebar. Restaurant pages (Floor, Orders, Kitchen, Billing) also need the Restaurant industry. Per cashier: switch entries off on a POS User Access record.</p>"
+    },
+    {
+      "fieldname": "access",
+      "fieldtype": "Table",
+      "label": "Modules & Features",
+      "options": "POS Access"
+    },
+    {
+      "fieldname": "config_version",
+      "fieldtype": "Int",
+      "label": "Configuration Version",
+      "read_only": 1,
+      "default": "0",
+      "description": "Increases each time Modules & Features change."
     }
   ],
   "index_web_pages_for_search": 0,
   "issingle": 1,
   "istable": 0,
   "links": [],
-  "modified": "2026-11-14 20:00:00.000000",
+  "modified": "2026-12-31 12:00:00.000000",
   "modified_by": "Administrator",
   "module": "ZatGo Core",
   "name": "ZatGo POS Settings",
