@@ -158,6 +158,67 @@ class TestRestoPosOrderToPayment(IntegrationTestCase):
         self.assertEqual(paid["data"]["order"]["status"], "paid")
         self.assertEqual(paid["data"]["payment"]["amount"], 10)
 
+    def _bank_ledger_as_company_default(self) -> str:
+        """A Bank-type ledger that is the company's default bank account: what ERPNext then offers as paid_to."""
+        abbr = frappe.db.get_value("Company", self.company, "abbr")
+        name = f"Resto Test Bank - {abbr}"
+        if not frappe.db.exists("Account", name):
+            parent = frappe.db.get_value("Account", {"company": self.company, "is_group": 1, "account_type": "Bank"}, "name") or (
+                frappe.db.get_value("Account", {"company": self.company, "account_name": "Bank Accounts", "is_group": 1}, "name")
+            )
+            frappe.get_doc(
+                {"doctype": "Account", "account_name": "Resto Test Bank", "parent_account": parent, "company": self.company,
+                 "account_type": "Bank", "is_group": 0}
+            ).insert(ignore_permissions=True)
+        previous = frappe.db.get_value("Company", self.company, "default_bank_account")
+        frappe.db.set_value("Company", self.company, "default_bank_account", name)
+        frappe.db.set_value("Account", name, "account_type", "Bank")
+        # The company is shared with other test files: ERPNext offers a lone Bank ledger as paid_to, so it must not stay one.
+        self.addCleanup(frappe.db.set_value, "Account", name, "account_type", "")
+        self.addCleanup(frappe.db.set_value, "Company", self.company, "default_bank_account", previous)
+        return name
+
+    def _order(self) -> str:
+        item = self._make_stocked_item(self.warehouse, qty=10)
+        created = svc.create_order(
+            company=self.company, channel="counter", items=[{"item_code": item, "qty": 1, "rate": 10}],
+            client_id=f"test-mode-account-{random_string(8)}",
+        )
+        self.assertTrue(created["success"], created.get("error"))
+        return created["data"]["id"]
+
+    def test_cash_is_debited_to_the_cash_account_even_with_a_default_bank_ledger(self) -> None:
+        self._bank_ledger_as_company_default()
+        cash_account = frappe.db.get_value(
+            "Account", {"account_type": "Cash", "company": self.company, "is_group": 0}, "name"
+        )
+        paid = svc.pay(self._order(), "cash", f"test-cash-acct-{random_string(8)}")
+        self.assertTrue(paid["success"], paid.get("error"))
+        pe = frappe.db.get_value(
+            "Payment Entry", paid["data"]["payment"]["id"], ["paid_to", "docstatus", "reference_no"], as_dict=True
+        )
+        self.assertEqual(pe.docstatus, 1)
+        self.assertEqual(pe.paid_to, cash_account, "cash must not go to the bank ledger")
+
+    def test_card_is_debited_to_the_card_mode_account_with_the_invoice_as_reference(self) -> None:
+        bank = self._bank_ledger_as_company_default()
+        if not frappe.db.exists("Mode of Payment", "Card"):
+            frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": "Card", "type": "Bank", "enabled": 1}).insert(
+                ignore_permissions=True
+            )
+        mode = frappe.get_doc("Mode of Payment", "Card")
+        if not any(r.company == self.company for r in mode.accounts):
+            mode.append("accounts", {"company": self.company, "default_account": bank})
+            mode.save(ignore_permissions=True)
+        account = next(r.default_account for r in frappe.get_doc("Mode of Payment", "Card").accounts if r.company == self.company)
+        paid = svc.pay(self._order(), "card", f"test-card-acct-{random_string(8)}")
+        self.assertTrue(paid["success"], paid.get("error"))
+        pe = frappe.db.get_value(
+            "Payment Entry", paid["data"]["payment"]["id"], ["paid_to", "docstatus", "reference_no"], as_dict=True
+        )
+        self.assertEqual((pe.docstatus, pe.paid_to), (1, account))
+        self.assertTrue(pe.reference_no, "a Bank receipt needs a reference: the invoice number stands in")
+
     def test_pay_is_idempotent(self) -> None:
         item = self._make_stocked_item(self.warehouse, qty=10)
         created = svc.create_order(
