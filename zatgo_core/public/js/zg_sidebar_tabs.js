@@ -100,3 +100,43 @@
 		true
 	);
 })();
+
+// A report is listed by more than one sidebar (Profit and Loss is in "Financial Reports" and in "ZatGo Reports"), and Frappe
+// picks one from where the user came from and a choice its browser remembers -- so the same report looked different on two
+// sites or two visits. Rule: a report that "ZatGo Reports" lists always opens under "ZatGo Reports"; a report it does not list
+// keeps Frappe's own choice (ERPNext's sidebar). Only the sidebar/breadcrumb changes; the report itself is ERPNext's.
+(function () {
+	if (!window.frappe || !window.$) return;
+	const PREFERRED = "zatgo reports";
+	let tries = 0;
+	const patch = () => {
+		const sb = frappe.app && frappe.app.sidebar;
+		if (sb && sb.__zgReports) return true;
+		if (!sb || typeof sb.resolve_sidebar !== "function" || typeof sb.get_workspace_sidebars !== "function") return false;
+		const original = sb.resolve_sidebar;
+		sb.resolve_sidebar = function (entity) {
+			try {
+				const route = frappe.get_route() || [];
+				if (route[0] === "query-report") {
+					const candidates = this.get_workspace_sidebars(entity);
+					const pick = candidates.find((c) => String(c).toLowerCase() === PREFERRED);
+					if (pick) {
+						this.preferred_sidebars = candidates;
+						return pick;
+					}
+				}
+			} catch (e) {
+				console.error(e);
+			}
+			return original.apply(this, arguments);
+		};
+		sb.__zgReports = true;
+		try {
+			if ((frappe.get_route() || [])[0] === "query-report") sb.set_workspace_sidebar();  // the page that is already open
+		} catch (e) {
+			console.error(e);
+		}
+		return true;
+	};
+	const timer = setInterval(() => { if (patch() || ++tries > 75) clearInterval(timer); }, 200);
+})();
