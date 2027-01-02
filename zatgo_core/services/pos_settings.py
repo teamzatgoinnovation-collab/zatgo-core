@@ -22,8 +22,9 @@ POS_TYPES = {
     "General Retail": ("retail", "supermarket", "general"),
 }
 COMING_SOON = ("Pharmacy (coming soon)", "Electrical (coming soon)")
-# The type that stands for an industry when nothing was chosen (Restaurant first: it wins when both are on).
-DEFAULT_TYPE = {"restaurant": "Restaurant", "supermarket": "Supermarket"}
+# With no POS Type chosen the site's industries decide: Restaurant only when it is the only POS industry on, otherwise
+# (Supermarket on, both on, or none on) the POS opens as a Supermarket.
+DEFAULT_TYPE_NAME = "Supermarket"
 
 
 def _chosen_type() -> str | None:
@@ -35,16 +36,16 @@ def _chosen_type() -> str | None:
     return value if value in POS_TYPES else None
 
 
-def derived_type(enabled: set[str] | None = None) -> str | None:
-    """What the industries say when no type was chosen: Restaurant wins when both are on."""
+def derived_type(enabled: set[str] | None = None) -> str:
+    """What the POS opens as when no type was chosen: Restaurant only when Restaurant is the one POS industry on,
+    else Supermarket (also when nothing is on, so the POS always has a default mode)."""
     if enabled is None:
         from zatgo_core.industries import gate
 
         enabled = gate.enabled_keys()
-    for industry, pos_type in DEFAULT_TYPE.items():
-        if industry in enabled:
-            return pos_type
-    return None
+    if "restaurant" in enabled and "supermarket" not in enabled:
+        return "Restaurant"
+    return DEFAULT_TYPE_NAME
 
 
 def pos_type(enabled: set[str] | None = None) -> str | None:
@@ -53,7 +54,7 @@ def pos_type(enabled: set[str] | None = None) -> str | None:
 
 def pos_mode(enabled: set[str] | None = None) -> str | None:
     """"restaurant" | "retail" | None (nothing for the POS to do). A chosen type is authoritative but still needs
-    its industry on; with no choice the industries decide, as before the setting existed."""
+    its industry on; with no choice the industries decide and the default is Supermarket (retail)."""
     if enabled is None:
         from zatgo_core.industries import gate
 
@@ -62,8 +63,7 @@ def pos_mode(enabled: set[str] | None = None) -> str | None:
     if chosen:
         mode, industry, _vertical = POS_TYPES[chosen]
         return mode if industry in enabled else None
-    derived = derived_type(enabled)
-    return POS_TYPES[derived][0] if derived else None
+    return POS_TYPES[derived_type(enabled)][0]
 
 
 def pos_vertical(enabled: set[str] | None = None) -> str | None:

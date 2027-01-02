@@ -258,12 +258,14 @@ class TestPOSType(IndustryTestBase):
         doc.save()
         return doc
 
-    def test_with_no_choice_the_industries_decide_as_before(self) -> None:
-        self.assertIsNone(pos_settings.pos_mode())
+    def test_with_no_choice_the_industries_decide_and_the_default_is_supermarket(self) -> None:
+        self.assertEqual((pos_settings.pos_type(), pos_settings.pos_mode()), ("Supermarket", "retail"))  # nothing on
         _set_industries("supermarket")
         self.assertEqual((pos_settings.pos_type(), pos_settings.pos_mode()), ("Supermarket", "retail"))
-        _set_industries("supermarket", "restaurant")
+        _set_industries("restaurant")
         self.assertEqual((pos_settings.pos_type(), pos_settings.pos_mode()), ("Restaurant", "restaurant"))
+        _set_industries("supermarket", "restaurant")
+        self.assertEqual((pos_settings.pos_type(), pos_settings.pos_mode()), ("Supermarket", "retail"))
 
     def test_a_chosen_type_wins_over_both_industries_being_on(self) -> None:
         _set_industries("supermarket", "restaurant")

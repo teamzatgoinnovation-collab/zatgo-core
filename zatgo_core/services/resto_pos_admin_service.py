@@ -118,7 +118,7 @@ def get_profile() -> dict[str, Any]:
     restaurant = registry.get("restaurant")
     restaurant_on = "restaurant" in enabled
     retail_on = "supermarket" in enabled
-    # The POS Type of ZatGo POS Settings decides; with none chosen the industries do (Restaurant wins when both are on).
+    # The POS Type of ZatGo POS Settings decides; with none chosen the industries do, defaulting to Supermarket.
     pos_mode = pos_settings.pos_mode(set(enabled))
     try:
         company = _company()
