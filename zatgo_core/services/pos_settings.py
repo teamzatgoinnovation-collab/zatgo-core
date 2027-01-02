@@ -48,6 +48,15 @@ def derived_type(enabled: set[str] | None = None) -> str:
     return DEFAULT_TYPE_NAME
 
 
+def implied_type(enabled: set[str] | None = None) -> str | None:
+    """What the site's own POS industries imply, None while neither is on (the Supermarket stand-in is not an implied choice:
+    a site that then picks Supermarket must still have its industry switched on, or it vanishes when Restaurant is switched on)."""
+    from zatgo_core.industries import gate
+
+    enabled = gate.enabled_keys() if enabled is None else enabled
+    return derived_type(enabled) if enabled.intersection(gate.POS_INDUSTRIES) else None
+
+
 def pos_type(enabled: set[str] | None = None) -> str | None:
     return _chosen_type() or derived_type(enabled)
 

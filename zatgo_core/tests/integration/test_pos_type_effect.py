@@ -219,11 +219,17 @@ class TestPosTypeEffect(IndustryTestBase):
 
     def test_a_chosen_type_whose_industry_was_switched_off_leaves_the_pos_with_nothing(self) -> None:
         self._choose("Supermarket")
-        _set_industries()
+        _set_industries("restaurant")  # a POS industry is on, just not the chosen one
         profile = self._profile()
         self.assertIsNone(profile["pos_mode"])
         self.assertIsNone(profile["pos_vertical"])
         self.assertEqual(profile["pos_type"], "Supermarket", "the choice is kept, only the engine is off")
+
+    def test_with_no_pos_industry_on_the_chosen_supermarket_still_runs(self) -> None:
+        self._choose("Supermarket")
+        _set_industries()
+        profile = self._profile()
+        self.assertEqual((profile["pos_mode"], profile["pos_vertical"]), ("retail", "supermarket"))
 
     # -- types that cannot be chosen ----------------------------------------
 

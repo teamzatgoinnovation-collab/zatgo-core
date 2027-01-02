@@ -278,6 +278,15 @@ class TestPOSType(IndustryTestBase):
         _set_industries("restaurant")
         self.assertFalse(gate.is_enabled("supermarket"))  # a site that chose Restaurant does not get it
 
+    def test_picking_supermarket_with_no_industry_on_switches_it_on(self) -> None:
+        from zatgo_core.industries import gate
+
+        _set_industries()
+        self._choose("Supermarket")
+        self.assertIn("supermarket", gate.enabled_keys())  # else it vanishes once Restaurant is switched on
+        _set_industries("restaurant", "supermarket")
+        self.assertEqual(pos_settings.pos_mode(), "retail")
+
     def test_a_chosen_type_wins_over_both_industries_being_on(self) -> None:
         _set_industries("supermarket", "restaurant")
         self._store_type("Supermarket")
@@ -361,4 +370,4 @@ class TestPOSType(IndustryTestBase):
         _set_industries("supermarket")
         self.assertEqual(pos_settings.pos_vertical(), "supermarket")
         _set_industries()
-        self.assertIsNone(pos_settings.pos_vertical())
+        self.assertEqual(pos_settings.pos_vertical(), "supermarket")  # nothing on: the default
