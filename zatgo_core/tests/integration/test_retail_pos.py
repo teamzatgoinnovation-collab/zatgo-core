@@ -127,7 +127,7 @@ class TestRetailPos(IndustryTestBase):
         self.assertFalse(self._gate_404("zatgo_core.api.v1.retail_pos.sale.create"))
         self.assertTrue(self._gate_404("zatgo_core.api.v1.resto_pos.tables.list"))  # Restaurant OFF
         _set_industries()
-        self.assertTrue(self._gate_404("zatgo_core.api.v1.retail_pos.sale.create"))
+        self.assertFalse(self._gate_404("zatgo_core.api.v1.retail_pos.sale.create"))  # nothing on: Supermarket stands in
         _set_industries("restaurant")
         self.assertTrue(self._gate_404("zatgo_core.api.v1.retail_pos.sale.create"))
         self.assertFalse(self._gate_404("zatgo_core.api.v1.resto_pos.tables.list"))

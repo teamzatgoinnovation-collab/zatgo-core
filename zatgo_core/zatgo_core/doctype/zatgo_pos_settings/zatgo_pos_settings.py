@@ -108,7 +108,7 @@ class ZatGoPOSSettings(Document):
             frappe.throw(f"{self.pos_type.split(' (')[0]} is not available yet.")
         # No choice stays "no choice" (the industries keep deciding); only a picked type is stored.
         before = self.get_doc_before_save()
-        was = (before.pos_type if before else None) or pos_settings.derived_type()
+        was = (before.pos_type if before else None) or pos_settings.implied_type()
         self.flags.pos_type_changed = bool(self.pos_type) and self.pos_type != was
         # Choosing a type may switch an industry on, so it is the same call as switching one.
         if self.flags.pos_type_changed and not app_authority.is_system_context() and not app_authority.can_switch():
