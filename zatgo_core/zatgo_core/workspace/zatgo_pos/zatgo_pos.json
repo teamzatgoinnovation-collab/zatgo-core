@@ -17,7 +17,7 @@
       "hidden": 0,
       "is_query_report": 0,
       "label": "Setup",
-      "link_count": 4,
+      "link_count": 5,
       "onboard": 0,
       "type": "Card Break"
     },
@@ -28,6 +28,17 @@
       "label": "POS Settings",
       "link_count": 0,
       "link_to": "ZatGo POS Settings",
+      "link_type": "DocType",
+      "onboard": 0,
+      "type": "Link"
+    },
+    {
+      "dependencies": "",
+      "hidden": 0,
+      "is_query_report": 0,
+      "label": "Cashier Access (switch off per user)",
+      "link_count": 0,
+      "link_to": "POS User Access",
       "link_type": "DocType",
       "onboard": 0,
       "type": "Link"
@@ -118,7 +129,7 @@
       "type": "Link"
     }
   ],
-  "modified": "2026-10-31 16:00:00.000000",
+  "modified": "2026-12-30 00:00:00.000000",
   "modified_by": "Administrator",
   "module": "ZatGo Core",
   "name": "ZatGo POS",

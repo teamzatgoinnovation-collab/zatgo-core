@@ -18,6 +18,8 @@ from zatgo_core.services import retail_pos_service as svc
 from zatgo_core.tests.integration._fixtures import (
     get_or_create_cash_mode_of_payment,
     get_or_create_test_company,
+    pos_cashier_switched_off,
+    pos_modules_on,
 )
 from zatgo_core.tests.integration.test_industries import IndustryTestBase, _set_industries
 from zatgo_core.tests.integration.test_resto_pos_order_to_payment import (
@@ -78,14 +80,14 @@ class TestRetailPos(IndustryTestBase):
         self.assertIn("industries", data)
         _set_industries("supermarket", "restaurant")
         data = admin.get_profile()["data"]
-        self.assertEqual(data["pos_mode"], "restaurant")  # Restaurant wins
+        self.assertEqual(data["pos_mode"], "retail")  # both on, nothing chosen: the default is Supermarket
         self.assertTrue(data["retail"])
         _set_industries("restaurant")
         data = admin.get_profile()["data"]
         self.assertEqual((data["pos_mode"], data["retail"]), ("restaurant", False))
         _set_industries()
         data = admin.get_profile()["data"]
-        self.assertIsNone(data["pos_mode"])
+        self.assertEqual(data["pos_mode"], "retail")  # nothing on, nothing chosen: still defaults to Supermarket
 
     def test_profile_carries_the_sellers_invoice_details(self) -> None:
         company = admin.get_profile()["data"]["company"]  # the company the POS sells for (the site's default)
@@ -125,7 +127,7 @@ class TestRetailPos(IndustryTestBase):
         self.assertFalse(self._gate_404("zatgo_core.api.v1.retail_pos.sale.create"))
         self.assertTrue(self._gate_404("zatgo_core.api.v1.resto_pos.tables.list"))  # Restaurant OFF
         _set_industries()
-        self.assertTrue(self._gate_404("zatgo_core.api.v1.retail_pos.sale.create"))
+        self.assertFalse(self._gate_404("zatgo_core.api.v1.retail_pos.sale.create"))  # nothing on: Supermarket stands in
         _set_industries("restaurant")
         self.assertTrue(self._gate_404("zatgo_core.api.v1.retail_pos.sale.create"))
         self.assertFalse(self._gate_404("zatgo_core.api.v1.resto_pos.tables.list"))
@@ -246,6 +248,48 @@ class TestRetailPos(IndustryTestBase):
         finally:
             frappe.set_user("Administrator")
 
+    def test_a_retry_of_a_posted_sale_is_answered_after_a_switch_moved(self) -> None:
+        """A sale already posted is answered on a retry (a lost response), not refused because the cashier's switch moved in
+        between (ZatGo POS -> Modules & Features, switched off for this cashier); a new discounted sale is refused -- as a 417
+        (shown, never retried), not a 403, which the POS app takes for a lost login and puts away as an offline sale."""
+        code = self._item(qty=5)
+        cid = f"rs-{random_string(8)}"
+        first = self._sale(code, qty=1, cid=cid, discount_type="fixed", discount_value=1)
+        with pos_cashier_switched_off("sell.discount"):
+            again = self._sale(code, qty=1, cid=cid, discount_type="fixed", discount_value=1)
+            self.assertEqual(again["data"]["invoice"]["id"], first["data"]["invoice"]["id"])
+            self.assertTrue(again["meta"]["idempotent"])
+            with self.assertRaises(frappe.ValidationError) as refused:
+                self._sale(code, qty=1, discount_type="fixed", discount_value=1)
+            self.assertNotIsInstance(refused.exception, frappe.PermissionError)
+            self.assertIn("switched off", str(refused.exception))
+            self.assertTrue(self._sale(code, qty=1)["success"])  # a sale without a discount is untouched
+
+    def test_a_cashier_without_the_card_switch_cannot_sell_by_card_but_still_sells_cash(self) -> None:
+        """Card / bank / wallet follow Modules & Features -> Card / non-cash payment for this cashier; cash does not. The refusal
+        comes before anything is posted (no invoice for the client id), and it is a 417, never a 403."""
+        code = self._item(qty=10)
+        cid = f"rs-{random_string(8)}"
+        with pos_cashier_switched_off("sell.card_payment"):
+            with self.assertRaises(frappe.ValidationError) as refused:
+                self._sale(code, qty=1, cid=cid, method="card")
+            self.assertNotIsInstance(refused.exception, frappe.PermissionError)
+            self.assertIn("switched off", str(refused.exception))
+            self.assertFalse(frappe.db.exists("Sales Invoice", {"zatgo_client_id": cid}))
+            self.assertTrue(self._sale(code, qty=1)["success"])
+
+    def test_a_sale_using_two_switched_off_features_is_refused_once_naming_both(self) -> None:
+        """The cashier should not fix one switch only to be refused again for the next, and is told where it is fixed."""
+        code = self._item(qty=10)
+        with pos_cashier_switched_off("sell.discount", "sell.card_payment"):
+            with self.assertRaises(frappe.ValidationError) as refused:
+                self._sale(code, qty=1, method="card", discount_type="fixed", discount_value=1)
+        message = str(refused.exception)
+        self.assertIn("Discount", message)
+        self.assertIn("Card / non-cash payment", message)
+        self.assertIn("are switched off for your account", message)
+        self.assertIn("Cashier Access record", message)
+
     def test_sale_full_discount_has_no_payment_entry(self) -> None:
         code = self._item(qty=10)
         res = self._sale(code, qty=1, discount_type="percent", discount_value=100)
@@ -292,21 +336,23 @@ class TestRetailPos(IndustryTestBase):
 
     def test_backoffice_endpoints(self) -> None:
         self.assertNotIn("restaurant", admin.get_profile()["data"]["industries"])
-        code = f"RETAIL-{random_string(6).upper()}"
-        r_catalog.upsert(item_code=code, item_name=code, price=12, barcode=f"BC{code}")
-        self.assertTrue(r_catalog.by_barcode(f"BC{code}")["data"])
-        self.assertTrue(r_catalog.get(code)["success"])
-        self.assertTrue(r_catalog.list()["success"])
-        frappe.db.set_value("Item", code, "valuation_rate", 5)
-        admin.adjust_stock(code, 6, f"adj-{random_string(8)}", self.warehouse, company=self.company)
-        self.assertTrue(callable(r_stock.adjust))
-        rows = r_stock.list(self.warehouse, search=code)["data"]
-        self.assertEqual(next(r for r in rows if r["id"] == code)["onHand"], 6)
-        name = f"Retail Cust {random_string(5)}"
-        cid = r_customers.upsert(customer_name=name)["data"]["id"]
-        self.assertTrue(any(c["id"] == cid for c in r_customers.list(search=name)["data"]))
-        r_catalog.disable(code)
-        self.assertEqual(frappe.db.get_value("Item", code, "disabled"), 1)
+        # Catalog / Stock / Customers are POS modules (ZatGo POS Settings -> Modules & Features): the endpoints answer once ticked.
+        with pos_modules_on("catalog", "inventory", "customers", commit=True):
+            code = f"RETAIL-{random_string(6).upper()}"
+            r_catalog.upsert(item_code=code, item_name=code, price=12, barcode=f"BC{code}")
+            self.assertTrue(r_catalog.by_barcode(f"BC{code}")["data"])
+            self.assertTrue(r_catalog.get(code)["success"])
+            self.assertTrue(r_catalog.list()["success"])
+            frappe.db.set_value("Item", code, "valuation_rate", 5)
+            admin.adjust_stock(code, 6, f"adj-{random_string(8)}", self.warehouse, company=self.company)
+            self.assertTrue(callable(r_stock.adjust))
+            rows = r_stock.list(self.warehouse, search=code)["data"]
+            self.assertEqual(next(r for r in rows if r["id"] == code)["onHand"], 6)
+            name = f"Retail Cust {random_string(5)}"
+            cid = r_customers.upsert(customer_name=name)["data"]["id"]
+            self.assertTrue(any(c["id"] == cid for c in r_customers.list(search=name)["data"]))
+            r_catalog.disable(code)
+            self.assertEqual(frappe.db.get_value("Item", code, "disabled"), 1)
 
     def test_payments_and_dashboard(self) -> None:
         code = self._item(qty=10)
@@ -327,5 +373,6 @@ class TestRetailPos(IndustryTestBase):
         self.assertIn("lowStock", after)
         # whitelisted wrappers answer too (default company path)
         self.assertTrue(r_payments.list(today())["success"])
-        self.assertTrue(r_dashboard.counts()["success"])
+        with pos_modules_on("dashboard", commit=True):
+            self.assertTrue(r_dashboard.counts()["success"])
         self.assertTrue(callable(r_sale.create))

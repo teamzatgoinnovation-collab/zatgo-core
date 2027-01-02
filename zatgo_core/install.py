@@ -14,6 +14,7 @@ from zatgo_core.setup.ensure_report_print_formats import ensure_report_print_for
 from zatgo_core.setup.ensure_roles import ensure_roles
 from zatgo_core.setup.ensure_vansale_perms import ensure_vansale_perms
 from zatgo_core.setup.ensure_vansalex_access import ensure_vansalex_access
+from zatgo_core.setup.ensure_pos_access import complete_stored_defaults, ensure_pos_access
 from zatgo_core.industries.sync import sync_industries
 from zatgo_core.licensing.editions import seed_presets
 from zatgo_core.licensing.sync import sync_registry
@@ -102,6 +103,8 @@ _SHARED_STEPS = (
     ("VanSale DocPerms", ensure_vansale_perms),
     ("ZatGo Accounts & Inventory rights", ensure_erp_perms),
     ("VanSaleX modules and features", ensure_vansalex_access),
+    ("ZatGo POS modules and features", ensure_pos_access),
+    ("ZatGo POS settings defaults", complete_stored_defaults),
     ("Desk UI leftover purge", lambda: purge_desk_ui_leftovers()),
     ("theme / language switcher", ensure_ui_apps),
     ("industry sync", sync_industries),

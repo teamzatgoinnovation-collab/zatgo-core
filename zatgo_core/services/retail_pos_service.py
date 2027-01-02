@@ -278,15 +278,19 @@ def create_sale(
     from zatgo_core.services.idempotency import find_by_client_id, insert_idempotent, submit_or_rollback
     require_login()
     cid = require_str(client_id, "client_id")
+    # A retry of a sale that is already posted is answered further down, never refused because a switch (split, credit, discount,
+    # a cashier's Modules & Features) moved since: the invoice exists, the first answer was lost. Only a payment the first try
+    # never made is new, and `_check_new_payments` holds it to the switches.
+    existing = find_by_client_id("Sales Invoice", cid)
     plan = _parse_payments(payments, company)
     method_key = plan[0]["key"] if plan else str(method or "").lower()
     credit = method_key == "credit" and not plan
     paid_now_amt = 0.0
     if plan:
-        if len(plan) > 1 and not pos_settings.split_allowed():
+        if len(plan) > 1 and not existing and not pos_settings.split_allowed():
             frappe.throw("Split payment is not switched on for this site (ZatGo POS Settings -> Payments).", frappe.PermissionError)
     elif credit:
-        if not pos_settings.credit_allowed():
+        if not existing and not pos_settings.credit_allowed():
             frappe.throw("Credit sales are not switched on for this site (ZatGo POS Settings -> Payments).", frappe.PermissionError)
         _require_credit_customer(customer_id)
         paid_now_amt = flt(paid_now)
@@ -317,16 +321,25 @@ def create_sale(
         offline_sale.check_method(sale, method_key)
     _validate_rates(rows, enforce_floor=sale is None)
     discount_message = offline_sale.discount_problem(rows, discount_type, discount_value)
-    if discount_message and sale is None:
+    if discount_message and sale is None and not existing:
         frappe.throw(discount_message)
+    # What ZatGo POS Settings -> Modules & Features switched off for this cashier. After the site's own refusals above, which keep
+    # their wording; an online sale is refused here, a sale made offline is posted (the customer has paid) and listed for review.
+    off_notes: list[str] = []
+    if not existing:
+        off = _switched_off(plan, credit, offline_sale.discount_percent(rows, discount_type, discount_value) > 0)
+        if off and sale is None:
+            _refuse_switched_off(off)
+        off_notes = off
 
     comp = _company(company)
     si_created = False
     si = None
-    existing = find_by_client_id("Sales Invoice", cid)
     if existing:
         si = frappe.get_doc("Sales Invoice", existing)
         _check_replay(si, rows, comp)
+        if sale is None and flt(si.outstanding_amount) > 0:
+            _check_new_payments(cid, plan)
     else:
         if sale:
             offline_sale.refuse_disabled(rows)
@@ -385,6 +398,7 @@ def create_sale(
             rows,
             discount_message=discount_message,
             price_notes=offline_sale.price_differences(rows),
+            switched_off=off_notes,
         )
         offline_sale.record_issues(sale, si, cid, issues)
         frappe.db.commit()
@@ -405,7 +419,7 @@ def create_sale(
 
     pes = []
     for idx, p in enumerate(plan):
-        pay_cid = f"{cid}:pay" if idx == 0 else f"{cid}:pay:{idx + 1}"
+        pay_cid = _pay_cid(cid, idx)
         existing_pe = find_by_client_id("Payment Entry", pay_cid)
         if existing_pe:
             pe = frappe.get_doc("Payment Entry", existing_pe)
@@ -455,6 +469,52 @@ def create_sale(
             **meta_extra,
         },
     )
+
+
+def _pay_cid(cid: str, idx: int) -> str:
+    """The client id of the Payment Entry for row `idx` of a sale's payment plan: `<client_id>:pay`, `:pay:2` ..."""
+    return f"{cid}:pay" if idx == 0 else f"{cid}:pay:{idx + 1}"
+
+
+def _check_new_payments(cid: str, plan: list[dict[str, Any]]) -> None:
+    """A retry of a posted sale is answered from what is posted, whichever switch moved since. A payment the first try never
+    made (a credit sale, a payment that failed) is new money on that invoice, though: it passes the same switches as a sale --
+    this site's Allow Split Payment, and the cashier's own split and card switches. Without this a replay of the client_id of an
+    unpaid credit sale could be used to post a card payment the cashier may not take."""
+    from zatgo_core.services.idempotency import find_by_client_id
+
+    new_rows = [p for idx, p in enumerate(plan) if not find_by_client_id("Payment Entry", _pay_cid(cid, idx))]
+    if len(new_rows) > 1 and not pos_settings.split_allowed():
+        frappe.throw("Split payment is not switched on for this site (ZatGo POS Settings -> Payments).", frappe.PermissionError)
+    off = _switched_off(new_rows, False, False)
+    if off:
+        _refuse_switched_off(off)
+
+
+def _switched_off(plan: list[dict[str, Any]], credit: bool, discount: bool) -> list[str]:
+    """The ZatGo POS Settings -> Modules & Features keys this sale uses that are switched off for the session user (the site's
+    switch, or taken away for this cashier). Selling itself is never behind a module. `discount`: a discount is really applied
+    (`offline_sale.discount_percent` > 0), not merely a value sent along with no type."""
+    from zatgo_core.services import pos_access
+
+    used = []
+    if discount:
+        used.append("sell.discount")
+    if credit:
+        used.append("sell.credit_sale")
+    if len(plan) > 1:
+        used.append("sell.split_payment")
+    if any(row["key"] not in ("cash", "credit") for row in plan):
+        used.append("sell.card_payment")
+    return pos_access.off_keys(*used)
+
+
+def _refuse_switched_off(keys: list[str]) -> None:
+    """A refusal inside a sale is a ValidationError (417: shown, never retried), not the 403 of a gated screen: the POS app takes
+    a 403 for a lost login and would put the sale away offline, where these switches are not checked."""
+    from zatgo_core.services import pos_access
+
+    pos_access.refuse(*keys, error=frappe.ValidationError)
 
 
 def _parse_payments(payments: Any, company: str | None = None) -> list[dict[str, Any]]:
@@ -543,6 +603,11 @@ def collect_payment(invoice: str, method: str, client_id: str, amount: Any = Non
     if existing:
         pe = frappe.get_doc("Payment Entry", existing)
     else:
+        if str(method or "").strip().lower() != "cash":
+            # Same rule as a sale: card / bank / wallet only where Modules & Features allows it for this cashier.
+            from zatgo_core.services import pos_access
+
+            pos_access.require("sell.card_payment", error=frappe.ValidationError)
         owing = _net_owing([si.name])[si.name]
         if owing <= 0.005:
             frappe.throw(f"{si.name} is already paid.")

@@ -55,8 +55,9 @@ Effective access = **Frappe role permission AND industry enabled** (a user permi
 ### POS mode (`pos_profile.get`)
 
 `pos_profile.get` (outside both POS prefixes, so it answers while an industry is off) returns `pos_mode`:
-`"restaurant"` when Restaurant is on, else `"retail"` when Supermarket is on, else `null` (Restaurant wins when both are
-on), plus the booleans `restaurant` and `retail`. The desktop POS (`desktop/zatgo-pos`) configures itself from it: restaurant
+the mode of the POS Type chosen in ZatGo POS Settings; with none chosen, `"restaurant"` when Restaurant is the only POS
+industry on, otherwise `"retail"` (Supermarket on, both on, or nothing on: Supermarket is the default). A chosen type
+whose industry is off gives `null`. Retail calls still answer 404 while the Supermarket industry is off. Plus the booleans `restaurant` and `retail`. The desktop POS (`desktop/zatgo-pos`) configures itself from it: restaurant
 mode uses `resto_pos.*` (tables, orders, KDS), retail mode uses `retail_pos.*` (products, barcode, counter sale).
 
 ## Add a new industry — example: Pharmacy

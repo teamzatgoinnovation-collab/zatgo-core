@@ -22,8 +22,9 @@ POS_TYPES = {
     "General Retail": ("retail", "supermarket", "general"),
 }
 COMING_SOON = ("Pharmacy (coming soon)", "Electrical (coming soon)")
-# The type that stands for an industry when nothing was chosen (Restaurant first: it wins when both are on).
-DEFAULT_TYPE = {"restaurant": "Restaurant", "supermarket": "Supermarket"}
+# With no POS Type chosen the site's industries decide: Restaurant only when it is the only POS industry on, otherwise
+# (Supermarket on, both on, or none on) the POS opens as a Supermarket.
+DEFAULT_TYPE_NAME = "Supermarket"
 
 
 def _chosen_type() -> str | None:
@@ -35,35 +36,50 @@ def _chosen_type() -> str | None:
     return value if value in POS_TYPES else None
 
 
-def derived_type(enabled: set[str] | None = None) -> str | None:
-    """What the industries say when no type was chosen: Restaurant wins when both are on."""
+def derived_type(enabled: set[str] | None = None) -> str:
+    """What the POS opens as when no type was chosen: Restaurant only when Restaurant is the one POS industry on,
+    else Supermarket (also when nothing is on, so the POS always has a default mode)."""
     if enabled is None:
         from zatgo_core.industries import gate
 
         enabled = gate.enabled_keys()
-    for industry, pos_type in DEFAULT_TYPE.items():
-        if industry in enabled:
-            return pos_type
-    return None
+    if "restaurant" in enabled and "supermarket" not in enabled:
+        return "Restaurant"
+    return DEFAULT_TYPE_NAME
+
+
+def implied_type(enabled: set[str] | None = None) -> str | None:
+    """What the site's own POS industries imply, None while neither is on (the Supermarket stand-in is not an implied choice:
+    a site that then picks Supermarket must still have its industry switched on, or it vanishes when Restaurant is switched on)."""
+    from zatgo_core.industries import gate
+
+    enabled = gate.enabled_keys() if enabled is None else enabled
+    return derived_type(enabled) if enabled.intersection(gate.POS_INDUSTRIES) else None
 
 
 def pos_type(enabled: set[str] | None = None) -> str | None:
     return _chosen_type() or derived_type(enabled)
 
 
+def pos_industries(enabled: set[str] | None = None) -> set[str]:
+    """The industries the POS runs on: the enabled ones, plus Supermarket when neither POS industry is on."""
+    from zatgo_core.industries import gate
+
+    enabled = set(gate.enabled_keys() if enabled is None else enabled)
+    if gate.pos_default_applies(enabled):
+        enabled.add(gate.DEFAULT_POS_INDUSTRY)
+    return enabled
+
+
 def pos_mode(enabled: set[str] | None = None) -> str | None:
     """"restaurant" | "retail" | None (nothing for the POS to do). A chosen type is authoritative but still needs
-    its industry on; with no choice the industries decide, as before the setting existed."""
-    if enabled is None:
-        from zatgo_core.industries import gate
-
-        enabled = gate.enabled_keys()
+    its industry on; with no choice the industries decide and the default is Supermarket (retail)."""
+    enabled = pos_industries(enabled)
     chosen = _chosen_type()
     if chosen:
         mode, industry, _vertical = POS_TYPES[chosen]
         return mode if industry in enabled else None
-    derived = derived_type(enabled)
-    return POS_TYPES[derived][0] if derived else None
+    return POS_TYPES[derived_type(enabled)][0]
 
 
 def pos_vertical(enabled: set[str] | None = None) -> str | None:
@@ -174,16 +190,21 @@ def apply_tax_mode(doc) -> None:
 PAGE_KEYS = ("dashboard", "orders", "floor", "kds", "catalog", "billing", "delivery", "inventory", "reports")
 
 
-def pages_policy(doc=None) -> dict[str, int]:
-    """Which POS app pages the site switched on (ZatGo POS Settings -> Pages). The POS screen itself is always on and not listed.
-    Unticked or never saved means off: a site shows only the POS screen until an admin ticks more."""
-    doc = doc or frappe.get_cached_doc(SETTINGS)
-    return {key: cint(doc.get(f"page_{key}")) for key in PAGE_KEYS}
+def pages_policy(doc=None, access: dict[str, Any] | None = None) -> dict[str, int]:
+    """Which POS app pages the session user may open (ZatGo POS Settings -> Modules & Features). The POS screen itself is always
+    on and not listed. A page the site never ticked is off: a site shows only the POS screen until an admin ticks more."""
+    from zatgo_core.services import pos_access
+
+    # The Modules & Features table is the source (the old page_<key> ticks only seed it); this stays for older clients.
+    return pos_access.pages(eff=access)
 
 
 def effective() -> dict[str, Any]:
+    from zatgo_core.services import pos_access
+
     doc = frappe.get_cached_doc(SETTINGS)
     allow_discounts, max_discount_percent = discount_policy(doc)
+    access = pos_access.effective()
     return {
         "pos_type": pos_type(),
         "pos_mode": pos_mode(),
@@ -202,5 +223,6 @@ def effective() -> dict[str, Any]:
         "print_copies": max(cint(doc.print_copies), 1),
         "offline": offline_policy(doc),
         "counter": counter_policy(doc),
-        "pages": pages_policy(doc),
+        "pages": pages_policy(doc, access),
+        "access": access,
     }

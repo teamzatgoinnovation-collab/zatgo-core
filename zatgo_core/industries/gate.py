@@ -52,8 +52,24 @@ def _licensed(key: str) -> bool:
     return industry_licensed(key)
 
 
+POS_INDUSTRIES = ("restaurant", "supermarket")
+# The POS industry a site gets when it switched neither on: the POS must always have a mode to open in.
+DEFAULT_POS_INDUSTRY = "supermarket"
+
+
+def pos_default_applies(enabled: set[str] | None = None) -> bool:
+    """True when neither POS industry is switched on, so Supermarket stands in (if this site may run it at all)."""
+    from zatgo_core.services.module_settings import industry_allowed
+
+    enabled = enabled_keys() if enabled is None else enabled
+    key = DEFAULT_POS_INDUSTRY
+    return (not enabled.intersection(POS_INDUSTRIES) and registry.INDUSTRIES[key].implemented
+            and _licensed(key) and industry_allowed(key))
+
+
 def is_enabled(key: str) -> bool:
-    return key in enabled_keys()
+    enabled = enabled_keys()
+    return key in enabled or (key == DEFAULT_POS_INDUSTRY and pos_default_applies(enabled))
 
 
 def require_industry(key: str) -> None:
