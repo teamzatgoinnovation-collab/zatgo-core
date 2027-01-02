@@ -267,6 +267,17 @@ class TestPOSType(IndustryTestBase):
         _set_industries("supermarket", "restaurant")
         self.assertEqual((pos_settings.pos_type(), pos_settings.pos_mode()), ("Supermarket", "retail"))
 
+    def test_with_no_pos_industry_on_supermarket_stands_in_even_for_a_chosen_supermarket(self) -> None:
+        from zatgo_core.industries import gate
+
+        _set_industries()
+        self._store_type("Supermarket")
+        self.assertEqual(pos_settings.pos_mode(), "retail")
+        self.assertTrue(gate.is_enabled("supermarket"))  # its API answers too
+        self.assertEqual(gate.enabled_keys(), set())  # the stand-in is not a switched-on industry
+        _set_industries("restaurant")
+        self.assertFalse(gate.is_enabled("supermarket"))  # a site that chose Restaurant does not get it
+
     def test_a_chosen_type_wins_over_both_industries_being_on(self) -> None:
         _set_industries("supermarket", "restaurant")
         self._store_type("Supermarket")

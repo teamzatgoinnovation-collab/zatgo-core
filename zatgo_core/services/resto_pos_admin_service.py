@@ -116,8 +116,10 @@ def get_profile() -> dict[str, Any]:
     require_login()
     enabled = sorted(gate.enabled_keys())
     restaurant = registry.get("restaurant")
+    from zatgo_core.services.pos_settings import pos_industries
+
     restaurant_on = "restaurant" in enabled
-    retail_on = "supermarket" in enabled
+    retail_on = "supermarket" in pos_industries(set(enabled))  # Supermarket stands in when no POS industry is on
     # The POS Type of ZatGo POS Settings decides; with none chosen the industries do, defaulting to Supermarket.
     pos_mode = pos_settings.pos_mode(set(enabled))
     try:

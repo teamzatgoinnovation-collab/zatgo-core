@@ -52,13 +52,20 @@ def pos_type(enabled: set[str] | None = None) -> str | None:
     return _chosen_type() or derived_type(enabled)
 
 
+def pos_industries(enabled: set[str] | None = None) -> set[str]:
+    """The industries the POS runs on: the enabled ones, plus Supermarket when neither POS industry is on."""
+    from zatgo_core.industries import gate
+
+    enabled = set(gate.enabled_keys() if enabled is None else enabled)
+    if gate.pos_default_applies(enabled):
+        enabled.add(gate.DEFAULT_POS_INDUSTRY)
+    return enabled
+
+
 def pos_mode(enabled: set[str] | None = None) -> str | None:
     """"restaurant" | "retail" | None (nothing for the POS to do). A chosen type is authoritative but still needs
     its industry on; with no choice the industries decide and the default is Supermarket (retail)."""
-    if enabled is None:
-        from zatgo_core.industries import gate
-
-        enabled = gate.enabled_keys()
+    enabled = pos_industries(enabled)
     chosen = _chosen_type()
     if chosen:
         mode, industry, _vertical = POS_TYPES[chosen]
