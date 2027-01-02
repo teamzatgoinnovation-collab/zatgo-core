@@ -1,0 +1,181 @@
+{
+ "actions": [],
+ "creation": "2027-01-02 12:00:00.000000",
+ "modified": "2027-01-02 12:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "docstatus": 0,
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "ZatGo Core",
+ "custom": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "track_changes": 1,
+ "index_web_pages_for_search": 0,
+ "name": "ZatGo Transaction Category",
+ "autoname": "hash",
+ "is_submittable": 0,
+ "field_order": [
+  "category_name",
+  "transaction_type",
+  "company",
+  "enabled",
+  "col1",
+  "account",
+  "category_group",
+  "requires_approval",
+  "requires_attachment",
+  "sec_look",
+  "icon",
+  "col2",
+  "color",
+  "sec_desc",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "category_name",
+   "fieldtype": "Data",
+   "label": "Category Name",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "transaction_type",
+   "fieldtype": "Select",
+   "label": "Transaction Type",
+   "options": "Receipt\nPayment",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "account",
+   "fieldtype": "Link",
+   "label": "Linked Accounting Account",
+   "options": "Account",
+   "mandatory_depends_on": "eval:doc.enabled"
+  },
+  {
+   "fieldname": "category_group",
+   "fieldtype": "Data",
+   "label": "Category Group",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "requires_approval",
+   "fieldtype": "Check",
+   "label": "Requires Approval"
+  },
+  {
+   "fieldname": "requires_attachment",
+   "fieldtype": "Check",
+   "label": "Requires Attachment"
+  },
+  {
+   "fieldname": "sec_look",
+   "fieldtype": "Section Break",
+   "label": "Appearance"
+  },
+  {
+   "fieldname": "icon",
+   "fieldtype": "Data",
+   "label": "Icon",
+   "description": "A Desk icon name, for example: receipt, wallet, zap"
+  },
+  {
+   "fieldname": "col2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "color",
+   "fieldtype": "Color",
+   "label": "Color"
+  },
+  {
+   "fieldname": "sec_desc",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "ZatGo Cashier",
+   "permlevel": 0,
+   "read": 1
+  },
+  {
+   "role": "Accounts User",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "delete": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "delete": 1
+  }
+ ],
+ "title_field": "category_name",
+ "show_title_field_in_link": 1,
+ "search_fields": "category_name,category_group",
+ "default_view": "List",
+ "quick_entry": 0
+}

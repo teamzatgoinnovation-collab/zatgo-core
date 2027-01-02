@@ -79,6 +79,12 @@ def _sync_module_settings() -> None:
     sync_rows()
 
 
+def _ensure_cash_bank() -> None:
+    from zatgo_core.setup.ensure_cash_bank import ensure_cash_bank
+
+    ensure_cash_bank()
+
+
 def _seed_duplicate_rules() -> None:
     from zatgo_core.services.duplicate.defaults import seed_defaults
 
@@ -110,6 +116,8 @@ _SHARED_STEPS = (
     ("module workspaces", _ensure_module_workspaces),
     ("module settings", _sync_module_settings),
     ("module navigation", _apply_module_navigation),
+    # Cash & Bank: default categories per company (once) and the workspace (after the roles exist).
+    ("cash and bank", _ensure_cash_bank),
     # Access personas as Role Profiles of ERPNext roles (created once, then the site's).
     ("role profiles", _ensure_role_profiles),
     # Licence issuer site only (site_config zg_licence_issuer): create missing preset editions.

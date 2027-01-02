@@ -20,6 +20,8 @@ ROLES = {
     # The client's own administrator of people: opens the Users & Access page (services/access_admin.py) and can give the
     # ready-made roles to other people, never anything stronger. Granted by a System Manager only.
     "ACCESS_MANAGER": "ZatGo Access Manager",
+    # Cash & Bank: records receipts and payments in plain words; sees only their own (DocPerm if_owner). Cannot cancel or approve.
+    "CASHIER": "ZatGo Cashier",
 }
 
 # Which roles may write which settings categories.

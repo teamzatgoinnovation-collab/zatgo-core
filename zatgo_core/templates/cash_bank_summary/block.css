@@ -1,0 +1,10 @@
+.zcb-head{display:flex;justify-content:flex-end;margin-bottom:10px}
+.zcb-company{padding:4px 8px;border:1px solid var(--border-color,#d1d8dd);border-radius:6px;background:var(--control-bg,#fff);color:inherit}
+.zcb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.zcb-card{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--border-color,#e2e6ea);border-radius:10px;background:var(--card-bg,#fff)}
+.zcb-name{font-size:12px;color:var(--text-muted,#6c757d)}
+.zcb-val{font-size:20px;font-weight:600}
+.zcb-in .zcb-val{color:#2e7d32}.zcb-out .zcb-val{color:#c62828}
+.zcb-accounts{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.zcb-acc{padding:6px 10px;border:1px solid var(--border-color,#e2e6ea);border-radius:999px;font-size:12px}
+@media (max-width:480px){.zcb-cards{grid-template-columns:1fr 1fr}}
