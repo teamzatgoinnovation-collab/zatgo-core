@@ -80,14 +80,14 @@ class TestRetailPos(IndustryTestBase):
         self.assertIn("industries", data)
         _set_industries("supermarket", "restaurant")
         data = admin.get_profile()["data"]
-        self.assertEqual(data["pos_mode"], "restaurant")  # Restaurant wins
+        self.assertEqual(data["pos_mode"], "retail")  # both on, nothing chosen: the default is Supermarket
         self.assertTrue(data["retail"])
         _set_industries("restaurant")
         data = admin.get_profile()["data"]
         self.assertEqual((data["pos_mode"], data["retail"]), ("restaurant", False))
         _set_industries()
         data = admin.get_profile()["data"]
-        self.assertIsNone(data["pos_mode"])
+        self.assertEqual(data["pos_mode"], "retail")  # nothing on, nothing chosen: still defaults to Supermarket
 
     def test_profile_carries_the_sellers_invoice_details(self) -> None:
         company = admin.get_profile()["data"]["company"]  # the company the POS sells for (the site's default)
